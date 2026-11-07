@@ -429,6 +429,8 @@ public class TGLanguageProvider extends LanguageProvider {
         add("techguns.container.ammobench", "Ammo Bench");
         // Phase 5c multiblocks
         add("techguns.container.fabricator", "Fabricator");
+        add("techguns.container.vehicle_bay", "Vehicle Bay");
+        add("techguns.container.vehicle_bay.empty", "No vehicle on the bay");
         // recipe viewer categories (Techguns 2 container names)
         add("techguns.container.metalpress", "Metal Press");
         add("techguns.container.ammopress", "Ammo Press");

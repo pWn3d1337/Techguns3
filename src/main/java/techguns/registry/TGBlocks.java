@@ -272,6 +272,11 @@ public final class TGBlocks {
     public static final DeferredBlock<MultiblockPartBlock> ORE_DRILL_ENGINE = withItem("ore_drill_engine", () -> new MultiblockPartBlock(machine()));
     public static final DeferredBlock<MultiblockControllerBlock> ORE_DRILL_CONTROLLER = withItem("ore_drill_controller",
             () -> new MultiblockControllerBlock(machine(), TGBlockEntities.ORE_DRILL), techguns.multiblock.OreDrillPartItem::new);
+    // --- Vehicle Bay: a console beside a flat 3x3 platform of pads (6 pixels high) ---
+    public static final DeferredBlock<techguns.multiblock.MultiblockPadBlock> VEHICLE_BAY_PAD = withItem("vehicle_bay_pad",
+            () -> new techguns.multiblock.MultiblockPadBlock(machine(), 6));
+    public static final DeferredBlock<MultiblockControllerBlock> VEHICLE_BAY_CONTROLLER = withItem("vehicle_bay_controller",
+            () -> new MultiblockControllerBlock(machine(), TGBlockEntities.VEHICLE_BAY));
 
     /** Techguns 2 turret base; base and turret are drawn by renderers. */
     public static final DeferredBlock<techguns.block.TurretBlock> TURRET = withItem("turret", () -> new techguns.block.TurretBlock(machine()));

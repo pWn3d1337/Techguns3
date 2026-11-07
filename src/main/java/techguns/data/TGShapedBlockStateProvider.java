@@ -438,6 +438,27 @@ public class TGShapedBlockStateProvider extends BlockStateProvider {
                 .renderType(CUTOUT), tex("reactionchamber_glass"));
         reactionChamberController();
         oreDrill();
+        vehicleBay();
+    }
+
+    /**
+     * Vehicle Bay: pads are 6 pixel plates that look the same formed or not; the controller console turns its screen
+     * (model north) to its facing: the placing player, and once formed the side it was formed from.
+     */
+    private void vehicleBay() {
+        ResourceLocation pad = tex("vehicle_bay_pad");
+        ResourceLocation side = tex("machine_side");
+        ModelFile padModel = models().withExistingParent("block/vehicle_bay_pad", mcLoc("block/thin_block"))
+                // sides use the lower 6 pixels of the machine side (automatic UVs from the element bounds)
+                .element().from(0, 0, 0).to(16, 6, 16).allFaces((face, builder) ->
+                        builder.texture(face.getAxis().isVertical() ? "#top" : "#side").cullface(face == Direction.UP ? null : face)).end()
+                .texture("top", pad).texture("side", side).texture("particle", pad);
+        multiblockPart(TGBlocks.VEHICLE_BAY_PAD, padModel, padModel);
+        ModelFile controller = models().cube("block/vehicle_bay_controller", side, side, tex("vehicle_bay_controller"), side, side, side)
+                .texture("particle", side);
+        getVariantBuilder(TGBlocks.VEHICLE_BAY_CONTROLLER.get()).forAllStates(state -> net.neoforged.neoforge.client.model.generators.ConfiguredModel
+                .builder().modelFile(controller).rotationY(((int) state.getValue(techguns.machine.TGMachineBlock.FACING).toYRot() + 180) % 360).build());
+        itemModels().withExistingParent(path(TGBlocks.VEHICLE_BAY_CONTROLLER), modLoc("block/vehicle_bay_controller"));
     }
 
     /**

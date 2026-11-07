@@ -69,6 +69,9 @@ public final class TGMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<techguns.block.Door3x3Menu>> DOOR_3X3 = MENUS.register(
             "door_3x3", () -> IMenuTypeExtension.create(techguns.block.Door3x3Menu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<techguns.vehicle.VehicleBayMenu>> VEHICLE_BAY = MENUS.register(
+            "vehicle_bay", () -> IMenuTypeExtension.create(techguns.vehicle.VehicleBayMenu::new));
+
     private TGMenus() {
     }
 }

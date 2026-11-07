@@ -166,6 +166,14 @@ public class TGRecipeProvider extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TGBlocks.ORE_DRILL_CONTROLLER.get()).pattern("pcp").pattern("cec").pattern("pcp")
                 .define('p', TGTags.Items.plate("iron")).define('c', TGItems.CIRCUIT_BOARD.get()).define('e', engine)
                 .unlockedBy(getHasName(engine), has(engine)).save(output);
+        // Vehicle Bay (new in Techguns 3)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TGBlocks.VEHICLE_BAY_PAD.get(), 3).pattern("ppp").pattern("iii")
+                .define('p', TGTags.Items.plate("steel")).define('i', Tags.Items.INGOTS_IRON)
+                .unlockedBy(getHasName(TGItems.STEEL_PLATE.get()), has(TGTags.Items.plate("steel"))).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TGBlocks.VEHICLE_BAY_CONTROLLER.get()).pattern("pgp").pattern("cmc").pattern("ppp")
+                .define('p', TGTags.Items.plate("steel")).define('g', Tags.Items.GLASS_PANES).define('c', TGItems.CIRCUIT_BOARD.get())
+                .define('m', TGItems.MECHANICAL_PARTS_IRON.get()).unlockedBy(getHasName(TGBlocks.VEHICLE_BAY_PAD.get()), has(TGBlocks.VEHICLE_BAY_PAD.get()))
+                .save(output);
 
         drillHeads(output, TGItems.ORE_DRILL_HEAD_SMALL_STEEL.get(), TGItems.ORE_DRILL_HEAD_MEDIUM_STEEL.get(), TGItems.ORE_DRILL_HEAD_LARGE_STEEL.get(),
                 b -> b.pattern("sps").pattern("sps").pattern(" s ").define('s', TGTags.Items.ingot("steel")).define('p', TGTags.Items.plate("steel")),

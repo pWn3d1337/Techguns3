@@ -68,13 +68,18 @@ public final class TGBlockEntities {
     public static final Supplier<BlockEntityType<MultiblockPartBlockEntity>> MULTIBLOCK_PART = BLOCK_ENTITY_TYPES.register("multiblock_part",
             () -> BlockEntityType.Builder.of(MultiblockPartBlockEntity::new, TGBlocks.FABRICATOR_HOUSING.get(), TGBlocks.FABRICATOR_GLASS.get(),
                     TGBlocks.REACTION_CHAMBER_HOUSING.get(), TGBlocks.REACTION_CHAMBER_GLASS.get(), TGBlocks.ORE_DRILL_FRAME.get(),
-                    TGBlocks.ORE_DRILL_SCAFFOLD.get(), TGBlocks.ORE_DRILL_ROD.get(), TGBlocks.ORE_DRILL_ENGINE.get()).build(null));
+                    TGBlocks.ORE_DRILL_SCAFFOLD.get(), TGBlocks.ORE_DRILL_ROD.get(), TGBlocks.ORE_DRILL_ENGINE.get(),
+                    TGBlocks.VEHICLE_BAY_PAD.get()).build(null));
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<ReactionChamberBlockEntity>> REACTION_CHAMBER = BLOCK_ENTITY_TYPES.register("reaction_chamber",
             () -> BlockEntityType.Builder.of(ReactionChamberBlockEntity::new, TGBlocks.REACTION_CHAMBER_CONTROLLER.get()).build(null));
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<techguns.machine.OreDrillBlockEntity>> ORE_DRILL = BLOCK_ENTITY_TYPES.register("ore_drill",
             () -> BlockEntityType.Builder.of(techguns.machine.OreDrillBlockEntity::new, TGBlocks.ORE_DRILL_CONTROLLER.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<techguns.vehicle.VehicleBayBlockEntity>> VEHICLE_BAY = BLOCK_ENTITY_TYPES.register("vehicle_bay",
+            () -> BlockEntityType.Builder.of(techguns.vehicle.VehicleBayBlockEntity::new, TGBlocks.VEHICLE_BAY_CONTROLLER.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<techguns.machine.TurretBlockEntity>> TURRET = BLOCK_ENTITY_TYPES.register("turret",

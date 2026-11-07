@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "techguns:block/machine_side",
+    "east": "techguns:block/machine_side",
+    "north": "techguns:block/vehicle_bay_controller",
+    "particle": "techguns:block/machine_side",
+    "south": "techguns:block/machine_side",
+    "up": "techguns:block/machine_side",
+    "west": "techguns:block/machine_side"
+  }
+}

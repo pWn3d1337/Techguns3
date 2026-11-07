@@ -89,6 +89,8 @@ public class TGBlockLootProvider extends BlockLootSubProvider {
         dropSelf(TGBlocks.ORE_DRILL_ROD.get());
         dropSelf(TGBlocks.ORE_DRILL_ENGINE.get());
         dropSelf(TGBlocks.ORE_DRILL_CONTROLLER.get());
+        dropSelf(TGBlocks.VEHICLE_BAY_PAD.get());
+        dropSelf(TGBlocks.VEHICLE_BAY_CONTROLLER.get());
         dropSelf(TGBlocks.TURRET.get());
         dropSelf(TGBlocks.EXPLOSIVE_CHARGE.get());
         dropSelf(TGBlocks.EXPLOSIVE_CHARGE_ADVANCED.get());

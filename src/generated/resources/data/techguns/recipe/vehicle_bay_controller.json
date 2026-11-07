@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "c": {
+      "item": "techguns:circuit_board"
+    },
+    "g": {
+      "tag": "c:glass_panes"
+    },
+    "m": {
+      "item": "techguns:mechanical_parts_iron"
+    },
+    "p": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "pgp",
+    "cmc",
+    "ppp"
+  ],
+  "result": {
+    "count": 1,
+    "id": "techguns:vehicle_bay_controller"
+  }
+}

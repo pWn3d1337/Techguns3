@@ -105,16 +105,22 @@ public abstract class MultiblockMasterBlockEntity extends TGMachineBlockEntity {
         }
         formed = true;
         direction = side;
-        BlockState formedState = getBlockState().setValue(MultiblockPartBlock.FORMED, true);
-        if (formedState.hasProperty(TGMachineBlock.FACING) && side.getAxis().isHorizontal()) {
-            // formed controllers with a block model (Reaction Chamber OBJ) are turned by the structure direction
-            formedState = formedState.setValue(TGMachineBlock.FACING, side.getOpposite());
-        }
-        level.setBlock(worldPosition, formedState, 3);
+        level.setBlock(worldPosition, formedControllerState(getBlockState().setValue(MultiblockPartBlock.FORMED, true), side), 3);
         contentsChanged = true;
         setChanged();
         sendUpdate();
         return true;
+    }
+
+    /**
+     * The controller's state once formed from {@code side}: by default formed controllers with a block model (Reaction
+     * Chamber OBJ) are turned by the structure direction, their facing pointing into the structure.
+     */
+    protected BlockState formedControllerState(BlockState formed, Direction side) {
+        if (formed.hasProperty(TGMachineBlock.FACING) && side.getAxis().isHorizontal()) {
+            return formed.setValue(TGMachineBlock.FACING, side.getOpposite());
+        }
+        return formed;
     }
 
     private boolean matches(MultiblockPart part) {
