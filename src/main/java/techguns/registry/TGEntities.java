@@ -93,6 +93,11 @@ public final class TGEntities {
             () -> EntityType.Builder.<techguns.entity.npc.TurretEntity>of(techguns.entity.npc.TurretEntity::new, MobCategory.MISC)
                     .sized(0.6f, 0.9f).eyeHeight(0.75f).clientTrackingRange(10).fireImmune().build("turret"));
 
+    /** Jeep (new in Techguns 3): 2 x 2 hitbox under the 2 x 3 model; position and facing synced every tick. */
+    public static final Supplier<EntityType<techguns.vehicle.JeepEntity>> JEEP = ENTITY_TYPES.register("jeep",
+            () -> EntityType.Builder.<techguns.vehicle.JeepEntity>of(techguns.vehicle.JeepEntity::new, MobCategory.MISC)
+                    .sized(2.0f, 1.4f).clientTrackingRange(10).updateInterval(1).build("jeep"));
+
     /** Techguns 2 {@code TGDummySpawn}: zombie-sized placeholder in the biome spawn lists, replaced on spawn. */
     public static final Supplier<EntityType<techguns.entity.spawn.NpcSpawnMarker>> NPC_SPAWN_MARKER = ENTITY_TYPES.register("npc_spawn_marker",
             () -> EntityType.Builder.<techguns.entity.spawn.NpcSpawnMarker>of(techguns.entity.spawn.NpcSpawnMarker::new, MobCategory.MONSTER)

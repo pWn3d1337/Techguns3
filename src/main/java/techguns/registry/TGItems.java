@@ -194,6 +194,9 @@ public final class TGItems {
     public static final DeferredItem<techguns.item.CrowbarItem> CROWBAR = ITEMS.registerItem("crowbar", techguns.item.CrowbarItem::new);
     public static final DeferredItem<techguns.item.CombatKnifeItem> COMBAT_KNIFE = ITEMS.registerItem("combat_knife",
             techguns.item.CombatKnifeItem::new);
+    /** Places a jeep (vehicles are new in Techguns 3). */
+    public static final DeferredItem<techguns.vehicle.VehicleItem> JEEP = ITEMS.registerItem("jeep",
+            properties -> new techguns.vehicle.VehicleItem(TGEntities.JEEP, properties));
 
     // --- Techguns 2 debug tools (see TGDebug) ---
     public static final DeferredItem<techguns.debug.WorldGenTestToolItem> WORLDGEN_TEST_TOOL = ITEMS.registerItem("worldgen_test_tool",

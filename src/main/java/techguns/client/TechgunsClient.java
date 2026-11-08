@@ -93,6 +93,8 @@ public class TechgunsClient {
     private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TGEntities.GENERIC_PROJECTILE.get(), GenericProjectileRenderer::new);
         event.registerEntityRenderer(TGEntities.TURRET.get(), techguns.client.render.entity.TurretRenderer::new);
+        event.registerEntityRenderer(TGEntities.JEEP.get(), context -> new techguns.client.render.entity.vehicle.WheeledVehicleRenderer<>(
+                context, new techguns.client.render.entity.vehicle.WheeledVehicleModel<>(techguns.TGIds.id("jeep")), 1.2f));
         registerNpcRenderers(event);
         event.registerEntityRenderer(TGEntities.GENERIC_BEAM_PROJECTILE.get(), BeamProjectileRenderer::new);
         event.registerEntityRenderer(TGEntities.ROCKET_PROJECTILE.get(), RocketProjectileRenderer::new);
