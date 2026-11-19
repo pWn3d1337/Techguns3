@@ -40,6 +40,41 @@ def normalized(bone):
     return b
 
 
+def content(bone):
+    """The bone without its name and parent, for matching renamed bones."""
+    b = normalized(bone)
+    b.pop("name", None)
+    b.pop("parent", None)
+    return json.dumps(rounded(b), sort_keys=True)
+
+
+def restore_names(new_bones, base_bones):
+    """Blockbench keeps bone names unique ignoring case, so on import a bone whose name differs from another only in
+    case is renamed (`Muzzle` next to the `muzzle` marker becomes `Muzzle2`, shifting `Muzzle2` to `Muzzle3`, ...). A new
+    bone that is not its committed namesake but has exactly the content of one committed bone gets that bone's name
+    back, and its children's parent references follow. Returns {export name: restored name}."""
+    base_by_name = {b["name"]: b for b in base_bones}
+    by_content = {}
+    for b in base_bones:
+        by_content.setdefault(content(b), []).append(b["name"])
+    renames, taken = {}, set()
+    for n in new_bones:
+        same = base_by_name.get(n["name"])
+        if same is not None and content(same) == content(n):
+            continue
+        match = by_content.get(content(n), [])
+        if len(match) == 1 and match[0] != n["name"] and match[0] not in taken:
+            renames[n["name"]] = match[0]
+            taken.add(match[0])
+    for n in new_bones:
+        if n.get("parent") in renames:
+            n["parent"] = renames[n["parent"]]
+    for n in new_bones:
+        if n["name"] in renames:
+            n["name"] = renames[n["name"]]
+    return renames
+
+
 def rounded(v):
     if isinstance(v, float):
         v = round(v, 4)
@@ -112,6 +147,9 @@ def tidy(path, rev, dry):
         level = len(pad) // len(unit)
         inline_faces = re.search(r'"(north|south|east|west|up|down)": \{"uv"', base_text) is not None
 
+        renamed = restore_names(ng["bones"], bg["bones"])
+        if renamed:
+            print(f"{path.name}: bone names restored {renamed}")
         new_bones = {b["name"]: b for b in ng["bones"]}
         parts, changed, removed = [], [], []
         for b, (s, e) in zip(bg["bones"], spans):
