@@ -38,6 +38,8 @@ public final class TGItems {
     public static final DeferredItem<Item> STEEL_INGOT = simple("steel_ingot");
     public static final DeferredItem<Item> OBSIDIAN_STEEL_INGOT = simple("obsidian_steel_ingot");
     public static final DeferredItem<Item> TITANIUM_INGOT = simple("titanium_ingot");
+    /** Not in Techguns 2 (it took other mods' uranium ingots); smelted from raw uranium, radioactive. */
+    public static final DeferredItem<Item> URANIUM_INGOT = simple("uranium_ingot");
 
     // --- Nuggets ---
     public static final DeferredItem<Item> COPPER_NUGGET = simple("copper_nugget");

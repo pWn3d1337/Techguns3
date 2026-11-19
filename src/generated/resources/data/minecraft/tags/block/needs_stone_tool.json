@@ -1,6 +1,8 @@
 {
   "values": [
     "techguns:tin_ore",
-    "techguns:deepslate_tin_ore"
+    "techguns:deepslate_tin_ore",
+    "techguns:tin_block",
+    "techguns:raw_tin_block"
   ]
 }

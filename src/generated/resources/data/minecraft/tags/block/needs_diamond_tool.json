@@ -1,6 +1,8 @@
 {
   "values": [
     "techguns:titanium_ore",
-    "techguns:deepslate_titanium_ore"
+    "techguns:deepslate_titanium_ore",
+    "techguns:titanium_block",
+    "techguns:raw_titanium_block"
   ]
 }

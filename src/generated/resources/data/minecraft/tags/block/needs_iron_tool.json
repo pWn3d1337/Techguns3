@@ -3,6 +3,10 @@
     "techguns:lead_ore",
     "techguns:deepslate_lead_ore",
     "techguns:uranium_ore",
-    "techguns:deepslate_uranium_ore"
+    "techguns:deepslate_uranium_ore",
+    "techguns:lead_block",
+    "techguns:raw_lead_block",
+    "techguns:uranium_block",
+    "techguns:raw_uranium_block"
   ]
 }

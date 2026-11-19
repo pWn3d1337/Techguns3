@@ -40,6 +40,7 @@ public class TGBlockStateProvider extends BlockStateProvider {
         cubeAllWithItem(TGBlocks.DEEPSLATE_TITANIUM_ORE);
         cubeAllWithItem(TGBlocks.URANIUM_ORE);
         cubeAllWithItem(TGBlocks.DEEPSLATE_URANIUM_ORE);
+        TGBlocks.storageBlocks().forEach(this::cubeAllWithItem);
         TGBlocks.cubeBlocks().stream().filter(block -> block != TGBlocks.NETHERMETAL_BORDER_LAVA).forEach(this::cubeAllWithItem);
         borderLava();
         stairsWithItem(TGBlocks.PANEL_LARGE_BORDER_STAIRS, TGBlocks.PANEL_LARGE_BORDER);

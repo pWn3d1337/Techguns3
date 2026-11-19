@@ -9,6 +9,12 @@
     "#c:raw_materials/uranium": {
       "level": 1
     },
+    "#c:storage_blocks/raw_uranium": {
+      "level": 2
+    },
+    "#c:storage_blocks/uranium": {
+      "level": 2
+    },
     "techguns:antigrav_core": {
       "level": 4
     },
@@ -24,10 +30,19 @@
     "techguns:raw_uranium": {
       "level": 1
     },
+    "techguns:raw_uranium_block": {
+      "level": 2
+    },
     "techguns:rocket_nuke": {
       "level": 1
     },
     "techguns:tactical_nuke_warhead": {
+      "level": 1
+    },
+    "techguns:uranium_block": {
+      "level": 2
+    },
+    "techguns:uranium_ingot": {
       "level": 1
     },
     "techguns:uranium_ore": {

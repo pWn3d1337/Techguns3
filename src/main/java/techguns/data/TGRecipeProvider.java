@@ -77,6 +77,9 @@ public class TGRecipeProvider extends RecipeProvider {
                 TGItems.LEAD_INGOT.get(), 0.8f, "lead_ingot");
         blastingOnly(output, List.of(TGItems.RAW_TITANIUM.get(), TGBlocks.TITANIUM_ORE.get(), TGBlocks.DEEPSLATE_TITANIUM_ORE.get()),
                 TGItems.TITANIUM_INGOT.get(), 1.5f, 200, "titanium_ingot");
+        // new in Techguns 3: the uranium ingot (raw uranium still goes into the Chem Lab for yellowcake)
+        smeltingAndBlasting(output, List.of(TGItems.RAW_URANIUM.get(), TGBlocks.URANIUM_ORE.get(), TGBlocks.DEEPSLATE_URANIUM_ORE.get()),
+                TGItems.URANIUM_INGOT.get(), 1.0f, "uranium_ingot");
         smeltingAndBlasting(output, List.of(TGItems.RAW_RUBBER.get()), TGItems.RUBBER_BAR.get(), 0.5f, "rubber_bar");
         smeltingAndBlasting(output, List.of(TGItems.RAW_PLASTIC.get()), TGItems.PLASTIC_SHEET.get(), 0.5f, "plastic_sheet");
 
@@ -1170,6 +1173,26 @@ public class TGRecipeProvider extends RecipeProvider {
         nuggetsAndIngot(output, Items.COPPER_INGOT, TGItems.COPPER_NUGGET.get(), TGTags.Items.nugget("copper"), "copper");
         nuggetsAndIngot(output, TGItems.LEAD_INGOT.get(), TGItems.LEAD_NUGGET.get(), TGTags.Items.nugget("lead"), "lead");
         nuggetsAndIngot(output, TGItems.STEEL_INGOT.get(), TGItems.STEEL_NUGGET.get(), TGTags.Items.nugget("steel"), "steel");
+        // storage blocks: vanilla nineBlockStorageRecipes with the common tags as the 3x3 input
+        nineBlockStorage(output, TGItems.TIN_INGOT.get(), TGTags.Items.ingot("tin"), TGBlocks.TIN_BLOCK.get());
+        nineBlockStorage(output, TGItems.RAW_TIN.get(), TGTags.Items.rawMaterial("tin"), TGBlocks.RAW_TIN_BLOCK.get());
+        nineBlockStorage(output, TGItems.LEAD_INGOT.get(), TGTags.Items.ingot("lead"), TGBlocks.LEAD_BLOCK.get());
+        nineBlockStorage(output, TGItems.RAW_LEAD.get(), TGTags.Items.rawMaterial("lead"), TGBlocks.RAW_LEAD_BLOCK.get());
+        nineBlockStorage(output, TGItems.TITANIUM_INGOT.get(), TGTags.Items.ingot("titanium"), TGBlocks.TITANIUM_BLOCK.get());
+        nineBlockStorage(output, TGItems.RAW_TITANIUM.get(), TGTags.Items.rawMaterial("titanium"), TGBlocks.RAW_TITANIUM_BLOCK.get());
+        nineBlockStorage(output, TGItems.URANIUM_INGOT.get(), TGTags.Items.ingot("uranium"), TGBlocks.URANIUM_BLOCK.get());
+        nineBlockStorage(output, TGItems.RAW_URANIUM.get(), TGTags.Items.rawMaterial("uranium"), TGBlocks.RAW_URANIUM_BLOCK.get());
+    }
+
+    /**
+     * Vanilla {@code nineBlockStorageRecipes}: 3x3 {@code itemTag} into the block (id {@code techguns:<block>}) and the block
+     * back into 9 items (id {@code techguns:<item>_from_<block>}).
+     */
+    private static void nineBlockStorage(RecipeOutput output, ItemLike item, TagKey<Item> itemTag, ItemLike block) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, block).pattern("###").pattern("###").pattern("###")
+                .define('#', itemTag).unlockedBy(getHasName(item), has(itemTag)).save(output, TGIds.id(getItemName(block)));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, item, 9).requires(block)
+                .unlockedBy(getHasName(block), has(block)).save(output, TGIds.id(getItemName(item) + "_from_" + getItemName(block)));
     }
 
     private void buildMaterialRecipes(RecipeOutput output) {

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "techguns:titanium_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "techguns:titanium_ingot"
+  }
+}

@@ -68,6 +68,11 @@ public class TGItemTagsProvider extends ItemTagsProvider {
         copy(Tags.Blocks.ORES, Tags.Items.ORES);
         copy(Tags.Blocks.ORES_IN_GROUND_STONE, Tags.Items.ORES_IN_GROUND_STONE);
         copy(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE, Tags.Items.ORES_IN_GROUND_DEEPSLATE);
+        // Storage blocks: mirror the block tags
+        for (String material : new String[] {"tin", "raw_tin", "lead", "raw_lead", "titanium", "raw_titanium", "uranium", "raw_uranium"}) {
+            copy(TGTags.Blocks.storageBlock(material), TGTags.Items.storageBlock(material));
+        }
+        copy(Tags.Blocks.STORAGE_BLOCKS, Tags.Items.STORAGE_BLOCKS);
 
         // Raw materials
         rawMaterial("tin", TGItems.RAW_TIN);
@@ -82,6 +87,7 @@ public class TGItemTagsProvider extends ItemTagsProvider {
         ingot("steel", TGItems.STEEL_INGOT);
         ingot("obsidian_steel", TGItems.OBSIDIAN_STEEL_INGOT);
         ingot("titanium", TGItems.TITANIUM_INGOT);
+        ingot("uranium", TGItems.URANIUM_INGOT);
 
         // Nuggets
         nugget("copper", TGItems.COPPER_NUGGET);

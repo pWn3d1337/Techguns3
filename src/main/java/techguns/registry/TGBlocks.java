@@ -51,6 +51,7 @@ public final class TGBlocks {
     private static final List<DeferredBlock<? extends Block>> BLOCKS_WITH_ITEM = new ArrayList<>();
     private static final List<DeferredBlock<? extends Block>> CUBE_BLOCKS = new ArrayList<>();
     private static final List<DeferredBlock<StairBlock>> STAIR_BLOCKS = new ArrayList<>();
+    private static final List<DeferredBlock<Block>> STORAGE_BLOCKS = new ArrayList<>();
     /** Base block id -> its stairs. */
     private static final java.util.Map<ResourceLocation, DeferredBlock<StairBlock>> STAIRS_BY_BASE = new java.util.HashMap<>();
 
@@ -72,6 +73,19 @@ public final class TGBlocks {
             () -> new DropExperienceBlock(UniformInt.of(0, 0), stoneOre(5.0f).lightLevel(state -> 4)));
     public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_URANIUM_ORE = withItem("deepslate_uranium_ore",
             () -> new DropExperienceBlock(UniformInt.of(0, 0), deepslateOre(7.5f).lightLevel(state -> 4)));
+
+    // --- Storage blocks (vanilla iron_block / raw_iron_block) ---
+    public static final DeferredBlock<Block> TIN_BLOCK = storageBlock("tin_block", metalBlock(MapColor.METAL));
+    public static final DeferredBlock<Block> RAW_TIN_BLOCK = storageBlock("raw_tin_block", rawBlock(MapColor.COLOR_LIGHT_GRAY));
+    public static final DeferredBlock<Block> LEAD_BLOCK = storageBlock("lead_block", metalBlock(MapColor.TERRACOTTA_LIGHT_BLUE));
+    public static final DeferredBlock<Block> RAW_LEAD_BLOCK = storageBlock("raw_lead_block", rawBlock(MapColor.TERRACOTTA_LIGHT_BLUE));
+    public static final DeferredBlock<Block> TITANIUM_BLOCK = storageBlock("titanium_block", metalBlock(MapColor.METAL));
+    public static final DeferredBlock<Block> RAW_TITANIUM_BLOCK = storageBlock("raw_titanium_block", rawBlock(MapColor.COLOR_LIGHT_GRAY));
+    /** The uranium blocks glow like the uranium ore. */
+    public static final DeferredBlock<Block> URANIUM_BLOCK = storageBlock("uranium_block",
+            metalBlock(MapColor.COLOR_LIGHT_GREEN).lightLevel(state -> 4));
+    public static final DeferredBlock<Block> RAW_URANIUM_BLOCK = storageBlock("raw_uranium_block",
+            rawBlock(MapColor.COLOR_LIGHT_GREEN).lightLevel(state -> 4));
 
     // --- Bio gun ---
     /** Drops nothing (see the block loot provider). Glows with its size. */
@@ -403,6 +417,29 @@ public final class TGBlocks {
     private static DeferredBlock<Block> oreCluster(String name) {
         return withItem("ore_cluster_" + name, () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                 .instrument(NoteBlockInstrument.BASEDRUM).strength(-1.0f, 3600000.0f).noLootTable().isValidSpawn((s, l, p, e) -> false)));
+    }
+
+    /** Vanilla {@code iron_block}. */
+    private static BlockBehaviour.Properties metalBlock(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.METAL);
+    }
+
+    /** Vanilla {@code raw_iron_block}. */
+    private static BlockBehaviour.Properties rawBlock(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops()
+                .strength(5.0f, 6.0f);
+    }
+
+    /** A metal or raw metal storage block: a full cube with {@code textures/block/<name>.png} that drops itself (datagen). */
+    private static DeferredBlock<Block> storageBlock(String name, BlockBehaviour.Properties properties) {
+        DeferredBlock<Block> block = withItem(name, () -> new Block(properties));
+        STORAGE_BLOCKS.add(block);
+        return block;
+    }
+
+    /** The metal and raw metal storage blocks, in registration order. */
+    public static List<DeferredBlock<Block>> storageBlocks() {
+        return Collections.unmodifiableList(STORAGE_BLOCKS);
     }
 
     private static BlockBehaviour.Properties stoneOre(float hardness) {

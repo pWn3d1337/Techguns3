@@ -34,6 +34,12 @@ public class TGDataMapProvider extends DataMapProvider {
         radiation.add(TGTags.Items.ore("uranium"), new ItemRadiation(1), false);
         radiation.add(TGTags.Items.ingot("uranium"), new ItemRadiation(1), false);
         radiation.add(TGTags.Items.rawMaterial("uranium"), new ItemRadiation(1), false);
+        radiation.add(TGItems.URANIUM_INGOT, new ItemRadiation(1), false);
+        // nine uranium ingots or raw uranium in one block
+        radiation.add(item(TGBlocks.URANIUM_BLOCK), new ItemRadiation(2), false);
+        radiation.add(item(TGBlocks.RAW_URANIUM_BLOCK), new ItemRadiation(2), false);
+        radiation.add(TGTags.Items.storageBlock("raw_uranium"), new ItemRadiation(2), false);
+        radiation.add(TGTags.Items.storageBlock("uranium"), new ItemRadiation(2), false);
     }
 
     private static net.minecraft.core.Holder<net.minecraft.world.item.Item> item(ItemLike block) {

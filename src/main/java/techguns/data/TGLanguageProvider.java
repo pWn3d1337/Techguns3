@@ -30,6 +30,11 @@ public class TGLanguageProvider extends LanguageProvider {
     /** English names that differ from the title-cased registry name. */
     private static final Map<String, String> NAME_OVERRIDES = Map.ofEntries(
             Map.entry("biomass", "Bio Mass"),
+            // vanilla naming: Block of Iron, Block of Raw Iron
+            Map.entry("tin_block", "Block of Tin"), Map.entry("raw_tin_block", "Block of Raw Tin"),
+            Map.entry("lead_block", "Block of Lead"), Map.entry("raw_lead_block", "Block of Raw Lead"),
+            Map.entry("titanium_block", "Block of Titanium"), Map.entry("raw_titanium_block", "Block of Raw Titanium"),
+            Map.entry("uranium_block", "Block of Uranium"), Map.entry("raw_uranium_block", "Block of Raw Uranium"),
             Map.entry("rad_away", "RadAway"), Map.entry("rad_pills", "Anti-RAD Pills"),
             // Phase 5c3 (Techguns 2 lang: tile.techguns.orecluster.*, item.techguns.oredrill*)
             Map.entry("explosive_charge", "Mining Charge"),

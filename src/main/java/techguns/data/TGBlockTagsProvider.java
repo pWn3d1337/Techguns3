@@ -57,6 +57,26 @@ public class TGBlockTagsProvider extends BlockTagsProvider {
         ore("lead", TGBlocks.LEAD_ORE, TGBlocks.DEEPSLATE_LEAD_ORE, BlockTags.NEEDS_IRON_TOOL);
         ore("titanium", TGBlocks.TITANIUM_ORE, TGBlocks.DEEPSLATE_TITANIUM_ORE, BlockTags.NEEDS_DIAMOND_TOOL);
         ore("uranium", TGBlocks.URANIUM_ORE, TGBlocks.DEEPSLATE_URANIUM_ORE, BlockTags.NEEDS_IRON_TOOL);
+        // Storage blocks: the tool tier of their ore, like the vanilla iron, gold and diamond blocks
+        storageBlock("tin", TGBlocks.TIN_BLOCK, BlockTags.NEEDS_STONE_TOOL);
+        storageBlock("raw_tin", TGBlocks.RAW_TIN_BLOCK, BlockTags.NEEDS_STONE_TOOL);
+        storageBlock("lead", TGBlocks.LEAD_BLOCK, BlockTags.NEEDS_IRON_TOOL);
+        storageBlock("raw_lead", TGBlocks.RAW_LEAD_BLOCK, BlockTags.NEEDS_IRON_TOOL);
+        storageBlock("titanium", TGBlocks.TITANIUM_BLOCK, BlockTags.NEEDS_DIAMOND_TOOL);
+        storageBlock("raw_titanium", TGBlocks.RAW_TITANIUM_BLOCK, BlockTags.NEEDS_DIAMOND_TOOL);
+        storageBlock("uranium", TGBlocks.URANIUM_BLOCK, BlockTags.NEEDS_IRON_TOOL);
+        storageBlock("raw_uranium", TGBlocks.RAW_URANIUM_BLOCK, BlockTags.NEEDS_IRON_TOOL);
+        // metal blocks build beacon pyramids like the vanilla iron block; raw blocks do not
+        tag(BlockTags.BEACON_BASE_BLOCKS).add(TGBlocks.TIN_BLOCK.get(), TGBlocks.LEAD_BLOCK.get(), TGBlocks.TITANIUM_BLOCK.get(),
+                TGBlocks.URANIUM_BLOCK.get());
+    }
+
+    /** Common storage block tag, pickaxe mining and tool tier of a metal or raw metal block. */
+    private void storageBlock(String material, DeferredBlock<? extends Block> block, TagKey<Block> tier) {
+        tag(TGTags.Blocks.storageBlock(material)).add(block.get());
+        tag(Tags.Blocks.STORAGE_BLOCKS).addTag(TGTags.Blocks.storageBlock(material));
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(block.get());
+        tag(tier).add(block.get());
     }
 
     /** Common ore tags, pickaxe mining and tool tier for a stone/deepslate ore pair. */
