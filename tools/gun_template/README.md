@@ -68,7 +68,8 @@ The group `root > m4_reference` holds the M4 with its own texture, hidden and no
   leaves the screen. To judge a hand as the game shows it, hold the gun in game, run `/tgdebug eyepos` and set
   Blockbench's camera to the printed `eye` (perspective, fov 70, looking along -Z; *View > Angle* can save it).
 - Editing an existing gun: open its `.geo.json` in Blockbench (*File > Open Model*), edit, save or export over it, then
-  run `python tools/geo_tidy.py <gun>`. Blockbench rewrites the whole file (bone order, `0.0` as `0`, visible bounds,
+  run `python tools/geo_tidy.py <gun>` ([tools/blockbench/README.md](../blockbench/README.md) has the full loop, a
+  helper script and the Blockbench pitfalls). Blockbench rewrites the whole file (bone order, `0.0` as `0`, visible bounds,
   `mirror` on per-face UV cubes); the script restores the committed version of everything that didn't change, so the
   diff shows only the edited bones (`--dry` reports without writing, `--base <rev>` compares with another commit).
 - After a resource reload (F3+T) search the log for `Gun data check:`: missing files, bone names the geo file lacks

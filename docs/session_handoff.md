@@ -1,4 +1,4 @@
-# Session handoff (2026-11-08)
+# Session handoff (2026-11-19)
 
 State of the AI-assisted porting session, so it can continue on another PC (same `F:` mapping).
 Read this together with [CLAUDE.md](../CLAUDE.md), [Techguns3_design.md](../Techguns3_design.md) (plan, decisions) and
@@ -49,17 +49,32 @@ Read this together with [CLAUDE.md](../CLAUDE.md), [Techguns3_design.md](../Tech
   then `/tgdebug shotseq 40 <guns>` and a contact sheet of `run/screenshots/<gun>.png` (crop 860..2560 x 380..1080).
 - 2026-11-11: the author wants the hand positions adjusted on most guns. The dev client now uses a wide-arm skin
   (`techguns_dev` `DevSkin`, `-Pdev_skin=...`); the first tuning pass was done with slim arms (`Dev` = slim Efe).
-- 2026-11-12: hands retuned lower with `tools/hand_retune.py` and the wide skin (plan doc Progress entry). Still
-  drafts for the author; the arms step (since `320b6e6`) is not committed yet. The author tunes hands in Blockbench
-  (geo file opened directly, or `art/<gun>.bbmodel`; the M4 is done and saved as `art/m4.bbmodel`); after each export
-  run `python tools/geo_tidy.py <gun>`, which restores the committed bone order and formatting so the diff shows only
-  the edited bones.
+- 2026-11-12: hands retuned lower with `tools/hand_retune.py` and the wide skin (plan doc Progress entry), committed
+  with the arms as `5a764a2`.
+- 2026-11-19: **all 44 guns' hands set by hand in Blockbench** by the author (M4, AK-47, both revolvers and pistol in
+  `5a764a2`, the other 39 in `fac0f67`), each export tidied with `tools/geo_tidy.py`. Not yet checked gun by gun in
+  game; the dev client was started for that. A few hands were left at the draft: bolt action, flamethrower and
+  sawed-off `hand_right`. Also fixed: the bolt action scope's end boxes show the lens outside (Techguns 2 mirrored it
+  inside). **How a gun is exported, the helper script and the Blockbench pitfalls: [tools/blockbench/README.md](../tools/blockbench/README.md).**
+  The Blockbench projects are in `art/<gun>.bbmodel` (all 44 plus the user's own), which is **untracked**: copy `art/`
+  to the other PC by hand, or open the geo files directly (`tgOpen`), which works just as well. `/tgdebug eyepos`
+  (`FirstPersonArms.eyeReport`) prints the in-game camera in the held gun's model space for a matching Blockbench
+  camera.
+- 2026-11-19: storage blocks for lead, tin, titanium and uranium, their raw-ore blocks and a uranium ingot, made in
+  a side session (`d4c0964`, `TGStorageBlockTests`, `tools/storage_block_textures.py`, port_status entry). Build OK;
+  its GameTests ran in that session.
+- Local `master` is 35 commits ahead of `origin/master`, not pushed. The `full_tech` branch (titanium dust and other
+  ore work, 27 commits not on `master`) is separate and unmerged.
 - MCP token: on 2026-11-09 `run/config/mcpfabric.config.json` again held a token other than the MCP server's (this PC);
   synced from `~/.claude.json` with a Python script (`ConvertFrom-Json` fails on that file: duplicate keys differing in
   case), never printed. Write the client TOML config with Python, not PowerShell `Set-Content -Encoding utf8` (BOM: the
   config is recreated with defaults).
 
 ### Next steps (gun animation)
+
+0. Check the hands in game gun by gun (`runClient`, `/give @s techguns:<gun>`, `/tgdebug handpreview`,
+   `/tgdebug pose reload 0.5`, `/tgdebug mainarm` for the mirrored left hand); fix any in Blockbench as in
+   [tools/blockbench/README.md](../tools/blockbench/README.md). Then a full `build runData runGameTestServer` and push.
 
 1. Author decision (2026-11-06): **keep** the Java gun models, the fallback code path and the conversion tools
    (`/tgdebug geo`, `exportgeo`, `convertgun`, `GunConversion`, `TGGeoExporter`, `GunAnimation`) for now. Don't

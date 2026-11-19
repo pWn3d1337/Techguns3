@@ -65,6 +65,7 @@ The main session (Opus) orchestrates; delegate simple, bounded tasks to cheaper 
 
 ## Conventions
 - Generate JSON (models, recipes, loot, tags, lang) with datagen; don't hand-write it.
+- Gun geo files are edited in Blockbench: after every export run `python tools/geo_tidy.py <gun>`; the loop, the helper script (`tools/blockbench/gun_hands.js`) and the Blockbench 5.2 pitfalls are in [tools/blockbench/README.md](tools/blockbench/README.md).
 - Every ported unit gets a GameTest where logic is testable.
 - Track porting progress in `docs/port_status.md`.
 - Commit messages: imperative subject line, English.
