@@ -84,6 +84,7 @@ public class TechgunsClient {
         modEventBus.addListener(CamoTextures::registerItemColors);
         SlotGearFx.init(NeoForge.EVENT_BUS);
         MiningPlaneOutline.init(NeoForge.EVENT_BUS);
+        techguns.client.render.NightVisionShader.init(modEventBus, NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(ExtraSlotsScreen::onInventoryScreenInit);
         NeoForge.EVENT_BUS.addListener(TGDebugCommands::register);
         // a server's stat overrides must not stay active in the next world

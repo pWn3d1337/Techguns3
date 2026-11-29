@@ -221,6 +221,20 @@ public class TGSlotItemTests {
         helper.succeed();
     }
 
+    /** Switching night vision off removes the gear's hidden effect at once (goggles flip up), a potion's effect stays. */
+    @GameTest(template = ARENA)
+    public static void nightVisionOffRemovesOnlyTheGearEffect(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 220, 0, false, false));
+        techguns.slot.ExtraSlotEvents.nightVisionToggled(player, false);
+        helper.assertTrue(!player.hasEffect(MobEffects.NIGHT_VISION), "The gear's night vision should end when switched off");
+
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 3600));
+        techguns.slot.ExtraSlotEvents.nightVisionToggled(player, false);
+        helper.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION), "A night vision potion should stay");
+        helper.succeed();
+    }
+
     /** The Auto-Feeder takes only food, up to three stacks, and is worn in the mouth slot. */
     @GameTest(template = ARENA)
     public static void autoFeederStoresFood(GameTestHelper helper) {

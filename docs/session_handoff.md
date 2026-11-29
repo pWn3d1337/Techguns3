@@ -1,4 +1,4 @@
-# Session handoff (2026-11-19)
+# Session handoff (2026-11-29)
 
 State of the AI-assisted porting session, so it can continue on another PC (same `F:` mapping).
 Read this together with [CLAUDE.md](../CLAUDE.md), [Techguns3_design.md](../Techguns3_design.md) (plan, decisions) and
@@ -63,7 +63,33 @@ Read this together with [CLAUDE.md](../CLAUDE.md), [Techguns3_design.md](../Tech
 - 2026-11-19: storage blocks for lead, tin, titanium and uranium, their raw-ore blocks and a uranium ingot, made in
   a side session (`d4c0964`, `TGStorageBlockTests`, `tools/storage_block_textures.py`, port_status entry). Build OK;
   its GameTests ran in that session.
-- Local `master` is 35 commits ahead of `origin/master`, not pushed. The `full_tech` branch (titanium dust and other
+- 2026-11-22: **Blockbench MCP** connected: Blockbench 5.2.2 with the jasonjgardner MCP plugin (`mcp.js`, 1.10.1),
+  user-scope MCP server `blockbench` at `http://localhost:3000/bb-mcp` (Blockbench must be running with the plugin).
+  `gun_hands.js` is loaded through `risky_eval` (comments stripped); its helpers (`tgOpen`, `tgExport`,
+  `tgAlignHands`) are lost on a Blockbench restart and must be loaded again.
+- 2026-11-22: hand bones can follow moving parts: markers are captured during GeckoLib's recursive draw, so a
+  `hand_*` bone parented to an animated bone moves with it. Combat shotgun `hand_left` parented to `pump`
+  (`0596dac`; `pump` carries the keyframes, `pump_body` is its child). **Not yet checked in game.** Other guns with
+  moving grip parts can get the same treatment.
+- 2026-11-22: turret guns fired out of their stock: `TurretRenderer` yaw fixed to the Techguns 2 one (`1bd6b6e`,
+  checked in game). Turrets keep friendly fire (author decision): one in another's line of fire gets killed.
+- 2026-11-22, committed 2026-11-29 (build and all 385 GameTests pass):
+  - `GunItem.fireFromNpc` sends the fire FX and `TGNetwork.sendGunFired` (recoil, muzzle flash) for NPCs and turrets,
+    so watchers see them in third person. Not seen in game yet (the flash is 2-3 ticks; MCP screenshots repeat
+    frames), check by eye.
+  - `GenericProjectileRenderer.hidden`: advanced/gauss rounds also hidden for their first 2.5 blocks (Techguns 2
+    `RenderAdvancedBulletProjectile`); `GenericProjectile.speed()` getter. No visible change with the current guns.
+  - port_status entry "Turret and NPC fire fixes" describes both.
+- 2026-11-28: **night vision device look** (`NightVisionShader`, `shaders/post/night_vision.json`, client config
+  `nightVisionEffect` = `VANILLA` / `ANIMATED` / `STATIC`, 2026-11-29): green post-processing pass while Techguns night
+  vision is on, with the Techguns 2 toggle sounds and the goggle flip synced to other players. Committed; build
+  and all 385 GameTests pass. Modes, third person and goggle flip checked in game; open: sounds by ear, goggles on a
+  second player, the option in the config screen. MCP screenshots do show the pass, but the first one after a change
+  can be stale: use `/tgdebug shot` with a delay or take a second one.
+- Test world `TestworldFlat` (saved when the client closes normally): turrets at x 0,2,4,6,8, y -60, z -50 (M4,
+  minigun, rocket launcher, lasergun, AK-47), a hanging M4 turret at 12,-57,-50, `techguns_dev:creative_power` at
+  -1,-60,-50, a zombie with resistance near -6,-60,-50; player in creative with Resistance 255.
+- Local `master` is 40 commits ahead of `origin/master`, not pushed. The `full_tech` branch (titanium dust and other
   ore work, 27 commits not on `master`) is separate and unmerged.
 - MCP token: on 2026-11-09 `run/config/mcpfabric.config.json` again held a token other than the MCP server's (this PC);
   synced from `~/.claude.json` with a Python script (`ConvertFrom-Json` fails on that file: duplicate keys differing in
@@ -72,7 +98,8 @@ Read this together with [CLAUDE.md](../CLAUDE.md), [Techguns3_design.md](../Tech
 
 ### Next steps (gun animation)
 
-0. Check the hands in game gun by gun (`runClient`, `/give @s techguns:<gun>`, `/tgdebug handpreview`,
+0. Check NPC and turret muzzle flashes and the combat shotgun pump hand in game.
+1. Check the hands in game gun by gun (`runClient`, `/give @s techguns:<gun>`, `/tgdebug handpreview`,
    `/tgdebug pose reload 0.5`, `/tgdebug mainarm` for the mirrored left hand); fix any in Blockbench as in
    [tools/blockbench/README.md](../tools/blockbench/README.md). Then a full `build runData runGameTestServer` and push.
 

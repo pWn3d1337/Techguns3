@@ -70,6 +70,18 @@ public final class PlayerPayloads {
     }
 
     /** Server to clients: another player's jetpack boost state (for the flames). */
+    /** Whether a player's Techguns night vision is on (goggles flipped down), for the player and everyone tracking them. */
+    public record NightVisionState(int entityId, boolean active) implements CustomPacketPayload {
+        public static final Type<NightVisionState> TYPE = new Type<>(TGIds.id("night_vision_state"));
+        public static final StreamCodec<ByteBuf, NightVisionState> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT,
+                NightVisionState::entityId, ByteBufCodecs.BOOL, NightVisionState::active, NightVisionState::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record JetpackBoostState(int entityId, boolean active) implements CustomPacketPayload {
         public static final Type<JetpackBoostState> TYPE = new Type<>(TGIds.id("jetpack_boost_state"));
         public static final StreamCodec<ByteBuf, JetpackBoostState> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT,

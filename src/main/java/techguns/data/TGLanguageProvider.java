@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import techguns.NightVisionEffect;
 import techguns.Techguns;
 import techguns.client.TGKeyMappings;
 import techguns.core.damage.TGDamageCategory;
@@ -668,6 +669,10 @@ public class TGLanguageProvider extends LanguageProvider {
         add("techguns.configuration.section.techguns.client.toml", "Techguns 3 Client Config");
         add("techguns.configuration.section.techguns.client.toml.title", "Techguns 3 Client Config");
         add("techguns.configuration.firstPersonArms", "First Person Arms");
+        add("techguns.configuration.nightVisionEffect", "Night Vision Effect");
+        add(NightVisionEffect.VANILLA.translationKey(), "Vanilla");
+        add(NightVisionEffect.ANIMATED.translationKey(), "Animated");
+        add(NightVisionEffect.STATIC.translationKey(), "Static");
     }
 
     private void addDamage() {

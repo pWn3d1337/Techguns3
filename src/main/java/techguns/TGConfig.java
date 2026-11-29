@@ -205,6 +205,11 @@ public final class TGConfig {
             .comment("Draws the player's arm holding the gun in first person, and the second arm on two-handed guns. The gun "
                     + "models place the hands (hand_right and hand_left bones).")
             .define("firstPersonArms", true);
+    public static final ModConfigSpec.EnumValue<NightVisionEffect> NIGHT_VISION_EFFECT = CLIENT
+            .comment("Look of the night vision of Techguns gear (goggles, tactical mask). VANILLA: only the brightening, like a night "
+                    + "vision potion. ANIMATED: green device image with moving grain and flicker. STATIC: the same image without "
+                    + "movement or flicker. Night vision potions always look like vanilla.")
+            .defineEnum("nightVisionEffect", NightVisionEffect.ANIMATED);
 
     static final ModConfigSpec CLIENT_SPEC = CLIENT.build();
 
