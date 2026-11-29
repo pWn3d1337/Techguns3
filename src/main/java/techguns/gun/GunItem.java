@@ -170,6 +170,13 @@ public class GunItem extends Item {
         }
         float spreadMultiplier = stats().zoom().map(GunStats.Zoom::spreadMultiplier).orElse(1.0f) * accuracyScale;
         fireProjectiles(level, shooter, stack, spreadMultiplier, damageScale, firePos, null);
+        // Techguns 2 sent these from shootGun for every shooter: the fire FX, recoil and muzzle flash for the watchers
+        if (fireFx != null) {
+            float x = firePos == FirePos.RIGHT ? -fireFxX : fireFxX;
+            TGNetwork.sendFxOnEntity(shooter, fireFx, x, fireFxY - 0.1f, fireFxZ, true, EntityCondition.ENTITY_ALIVE);
+        }
+        GunStats.Firing firing = stats().firing();
+        TGNetwork.sendGunFired(shooter, InteractionHand.MAIN_HAND, firing.recoilTicks(), firing.muzzleFlashTicks());
         level.playSound(null, shooter.getX(), shooter.getEyeY(), shooter.getZ(), sounds.fire().get(), shooter.getSoundSource(), SOUND_VOLUME, 1.0f);
     }
 

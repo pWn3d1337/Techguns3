@@ -398,6 +398,11 @@ public class GenericProjectile extends Projectile implements IEntityWithComplexS
         return kind;
     }
 
+    /** Blocks per tick (synced to the client with the spawn data). */
+    public float speed() {
+        return speed;
+    }
+
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         return distance < 128.0 * 128.0;
