@@ -1,0 +1,9 @@
+{
+  "type": "techguns:camo_change",
+  "entries": [
+    "techguns:door_metal_3x3",
+    "techguns:door_hangar_up_3x3",
+    "techguns:door_hangar_down_3x3",
+    "techguns:door_nether_3x3"
+  ]
+}

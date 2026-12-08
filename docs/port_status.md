@@ -42,7 +42,7 @@ Per-item tables (guns, ammo, armor, blocks, machines, NPCs, structures) are adde
 | Raw materials, ingots, nuggets | 14 | rendered | Fabric's interim raw_steel / raw_obsidian_steel ingots removed in 5b3 (decided 2026-10-27): steel and obsidian steel come from the Blast Furnace like Techguns 2 |
 | Plates | 10 | rendered | metal press recipes; netherite plate is new (not in Techguns 2), fire resistant |
 | Other materials (rubber, plastic, wires, TGX, …) | 14 | rendered | plastic_sheet, raw_plastic, yellowcake, enriched_uranium, quartz_rod, bronze_ingot: machine recipes (Phase 5) |
-| Components (receivers, barrels, stocks, circuits, emitters, …) | 37 | rendered | recipes ported from Fabric; titanium_receiver, gauss/shielded barrels, steam_armor_plate, plasma_generator, antigrav_core, protective_fiber, heat_ray_focus, uv_emitter wait for machines |
+| Components (receivers, barrels, stocks, circuits, emitters, …) | 37 | rendered | recipes ported from Fabric; titanium receiver, gauss and shielded titanium barrels, plasma generator, protective fiber and quartz rod have the Techguns 2 crafting recipes (GameTest `techguns2PartRecipesCraft`; before, the gauss rifle, TFG, hazmat armor and the Reaction Chamber blaze rod could not be made in survival). uv_emitter has no recipe (none in Techguns 2 either), so the UV wheat reaction can't run in survival |
 
 ### Phase 2 — gun framework
 

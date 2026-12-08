@@ -241,6 +241,15 @@ public class TGBlockTests {
     }
 
     @GameTest(template = ARENA)
+    public static void doors3x3ShareACamoBenchGroup(GameTestHelper helper) {
+        // the Camo Bench is the only survival source of the nether and hangar doors
+        var camo = helper.getLevel().getServer().getRecipeManager().byKey(techguns.TGIds.id("camo_change/door_3x3")).orElseThrow();
+        helper.assertTrue(((techguns.recipe.CamoChangeRecipe) camo.value()).entries()
+                .equals(TGBlocks.DOORS_3X3.stream().map(door -> door.get().asItem()).toList()), "Camo Bench door group should hold all 4 3x3 doors");
+        helper.succeed();
+    }
+
+    @GameTest(template = ARENA)
     public static void lampsNeedASupport(GameTestHelper helper) {
         BlockPos floor = new BlockPos(2, 1, 2);
         BlockPos lampPos = new BlockPos(2, 2, 2);

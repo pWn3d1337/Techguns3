@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "techguns:heavy_cloth"
+    },
+    {
+      "item": "techguns:rubber_bar"
+    },
+    {
+      "tag": "c:plates/lead"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "techguns:protective_fiber"
+  }
+}

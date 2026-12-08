@@ -191,4 +191,61 @@ public class TGRecipeTests {
         }
         helper.succeed();
     }
+
+    @GameTest(template = ARENA)
+    public static void ammoBoxCrafts(GameTestHelper helper) {
+        ItemStack result = craft(helper, java.util.Map.of('n', new ItemStack(Items.IRON_NUGGET), 'c', new ItemStack(Items.CHEST), 'i', new ItemStack(Items.IRON_INGOT)),
+                "nnn", "ncn", "iii");
+        helper.assertTrue(result.is(TGItems.AMMO_BOX.get()) && result.getCount() == 1, "Ammo box recipe gave " + result);
+        ItemStack large = craft(helper, java.util.Map.of('i', new ItemStack(Items.IRON_INGOT), 'b', new ItemStack(TGItems.AMMO_BOX.get()),
+                'p', new ItemStack(TGItems.IRON_PLATE.get())), "iii", "ibi", "ppp");
+        helper.assertTrue(large.is(TGItems.AMMO_BOX_LARGE.get()) && large.getCount() == 1, "Large ammo box recipe gave " + large);
+        helper.succeed();
+    }
+
+    /** Crafts a 3x3 grid; rows use the keys of {@code key}, a space is an empty slot. */
+    private static ItemStack craft(GameTestHelper helper, java.util.Map<Character, ItemStack> key, String... rows) {
+        List<ItemStack> items = new java.util.ArrayList<>();
+        for (String row : rows) {
+            for (char c : row.toCharArray()) {
+                items.add(c == ' ' ? ItemStack.EMPTY : key.get(c).copy());
+            }
+        }
+        CraftingInput input = CraftingInput.of(3, 3, items);
+        return helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+                .map(holder -> holder.value().assemble(input, helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
+    }
+
+    /** Techguns 2 recipes of the parts the gauss rifle, TFG, hazmat armor and Reaction Chamber blaze rod need. */
+    @GameTest(template = ARENA)
+    public static void techguns2PartRecipesCraft(GameTestHelper helper) {
+        java.util.Map<Character, ItemStack> key = java.util.Map.ofEntries(
+                java.util.Map.entry('t', new ItemStack(TGItems.TITANIUM_PLATE.get())),
+                java.util.Map.entry('l', new ItemStack(TGItems.LEAD_PLATE.get())),
+                java.util.Map.entry('w', new ItemStack(TGItems.GOLD_WIRE.get())),
+                java.util.Map.entry('b', new ItemStack(TGItems.CARBON_BARREL.get())),
+                java.util.Map.entry('c', new ItemStack(TGItems.CIRCUIT_BOARD_ELITE.get())),
+                java.util.Map.entry('r', new ItemStack(TGItems.CARBON_RECEIVER.get())),
+                java.util.Map.entry('o', new ItemStack(TGItems.COIL.get())),
+                java.util.Map.entry('e', new ItemStack(TGItems.ENRICHED_URANIUM.get())),
+                java.util.Map.entry('a', new ItemStack(TGItems.ANTIGRAV_CORE.get())),
+                java.util.Map.entry('h', new ItemStack(TGItems.HEAVY_CLOTH.get())),
+                java.util.Map.entry('u', new ItemStack(TGItems.RUBBER_BAR.get())),
+                java.util.Map.entry('q', new ItemStack(Items.QUARTZ)));
+        List<Object[]> cases = List.of(
+                new Object[]{new ItemStack(TGItems.GAUSS_BARREL.get()), new String[]{"tww", "bbc", "tww"}},
+                new Object[]{new ItemStack(TGItems.SHIELDED_TITANIUM_BARREL.get()), new String[]{"tct", "lbl", "tct"}},
+                new Object[]{new ItemStack(TGItems.TITANIUM_RECEIVER.get()), new String[]{"ttt", " rc", "  t"}},
+                new Object[]{new ItemStack(TGItems.PLASMA_GENERATOR.get()), new String[]{"lol", "eae", "lol"}},
+                new Object[]{new ItemStack(TGItems.PROTECTIVE_FIBER.get(), 3), new String[]{"h  ", " u ", "  l"}},
+                new Object[]{new ItemStack(TGItems.QUARTZ_ROD.get()), new String[]{"q  ", " q ", "  q"}},
+                // Techguns 2 also had the other diagonal; the mirrored match covers it
+                new Object[]{new ItemStack(TGItems.QUARTZ_ROD.get()), new String[]{"  q", " q ", "q  "}});
+        for (Object[] c : cases) {
+            ItemStack expected = (ItemStack) c[0];
+            ItemStack result = craft(helper, key, (String[]) c[1]);
+            helper.assertTrue(ItemStack.matches(result, expected), "Expected " + expected + " from " + String.join("/", (String[]) c[1]) + ", got " + result);
+        }
+        helper.succeed();
+    }
 }

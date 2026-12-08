@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "q": {
+      "tag": "c:gems/quartz"
+    }
+  },
+  "pattern": [
+    "q  ",
+    " q ",
+    "  q"
+  ],
+  "result": {
+    "count": 1,
+    "id": "techguns:quartz_rod"
+  }
+}
