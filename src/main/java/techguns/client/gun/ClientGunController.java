@@ -145,8 +145,8 @@ public final class ClientGunController implements GunClientEffects {
         return zoom != 1.0f;
     }
 
-    /** Flips a player toggle locally, tells the server and shows the new state. */
-    private static void toggle(LocalPlayer player, TGPlayerData.Toggle toggle) {
+    /** Flips a player toggle locally, tells the server and shows the new state (key bindings and the Techguns tab buttons). */
+    public static void toggle(LocalPlayer player, TGPlayerData.Toggle toggle) {
         TGPlayerData data = TGPlayerData.of(player);
         data.set(toggle, !data.get(toggle));
         TGNetwork.sendSetToggle(toggle, data.get(toggle));

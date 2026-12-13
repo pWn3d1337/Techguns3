@@ -589,6 +589,26 @@ public class TGLanguageProvider extends LanguageProvider {
         add("message.techguns.toggle.night_vision", "Night Vision: %s");
         add("message.techguns.toggle.jetpack", "Jetpack: %s");
         add("message.techguns.toggle.safe_mode", "Safe Mode: %s");
+        add("message.techguns.toggle.hud", "HUD Icons: %s");
+        // the toggle buttons of the Techguns inventory tab: the Techguns 2 tgguitooltip texts and line breaks, which keeps their translations
+        add("gui.techguns.toggle.current", "Current state");
+        add("gui.techguns.toggle.on", "Enabled");
+        add("gui.techguns.toggle.off", "Disabled");
+        add("gui.techguns.toggle.hud", "Toggle HUD Icons");
+        add("gui.techguns.toggle.hud.desc1", "Shows icons for current");
+        add("gui.techguns.toggle.hud.desc2", " states in the players HUD");
+        add("gui.techguns.toggle.night_vision", "Toggle Night Vision");
+        add("gui.techguns.toggle.night_vision.desc1", "Enables nightvision if");
+        add("gui.techguns.toggle.night_vision.desc2", " provided by armor");
+        add("gui.techguns.toggle.safe_mode", "Toggle Safe Mode");
+        add("gui.techguns.toggle.safe_mode.desc1", "In safe mode guns don't");
+        add("gui.techguns.toggle.safe_mode.desc2", " destroy or ignite blocks.");
+        add("gui.techguns.toggle.step_assist", "Toggle Step Assist");
+        add("gui.techguns.toggle.step_assist.desc1", "Allows to step up a whole");
+        add("gui.techguns.toggle.step_assist.desc2", " block if provided by armor");
+        add("gui.techguns.toggle.jetpack", "Toggle Jetpack");
+        add("gui.techguns.toggle.jetpack.desc1", "Enables your Jetpack");
+        add("gui.techguns.toggle.jetpack.desc2", " when you jump");
         add(TGKeyMappings.TOGGLE_NIGHT_VISION.getName(), "Toggle Night Vision");
         add(TGKeyMappings.TOGGLE_JETPACK.getName(), "Toggle Jetpack");
         add("tooltip.techguns.slot", "Slot: %s");
