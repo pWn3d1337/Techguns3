@@ -77,7 +77,7 @@ public class TGRecipeProvider extends RecipeProvider {
                 TGItems.LEAD_INGOT.get(), 0.8f, "lead_ingot");
         blastingOnly(output, List.of(TGItems.RAW_TITANIUM.get(), TGBlocks.TITANIUM_ORE.get(), TGBlocks.DEEPSLATE_TITANIUM_ORE.get()),
                 TGItems.TITANIUM_INGOT.get(), 1.5f, 200, "titanium_ingot");
-        // new in Techguns 3: the uranium ingot (raw uranium still goes into the Chem Lab for yellowcake)
+        // new in Techguns 3: the uranium ingot (the Chem Lab turns it into yellowcake)
         smeltingAndBlasting(output, List.of(TGItems.RAW_URANIUM.get(), TGBlocks.URANIUM_ORE.get(), TGBlocks.DEEPSLATE_URANIUM_ORE.get()),
                 TGItems.URANIUM_INGOT.get(), 1.0f, "uranium_ingot");
         smeltingAndBlasting(output, List.of(TGItems.RAW_RUBBER.get()), TGItems.RUBBER_BAR.get(), 0.5f, "rubber_bar");
@@ -603,9 +603,9 @@ public class TGRecipeProvider extends RecipeProvider {
                 new ItemStack(TGAmmo.COMPRESSED_AIR_TANK.get()), true, 5);
         chemLab(output, "nether_charge", sized(Items.NETHERRACK, 1), sized(Items.SOUL_SAND, 1), null, fluid(lava, 1000),
                 new ItemStack(TGAmmo.NETHER_CHARGE.get(), 4), true, 20);
-        chemLab(output, "yellowcake", new SizedIngredient(Ingredient.fromValues(java.util.stream.Stream.of(
-                        new Ingredient.TagValue(TGTags.Items.ore("uranium")), new Ingredient.TagValue(TGTags.Items.rawMaterial("uranium")))), 1),
-                null, null, net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(acid, 250), new ItemStack(TGItems.YELLOWCAKE.get(), 3), false, 20);
+        // Techguns 2 used uranium ore; here the uranium ingot
+        chemLab(output, "yellowcake", new SizedIngredient(Ingredient.of(TGTags.Items.ingot("uranium")), 1), null, null,
+                net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(acid, 250), new ItemStack(TGItems.YELLOWCAKE.get(), 3), false, 20);
         chemLab(output, "nuclear_power_cell", sized(TGItems.ENRICHED_URANIUM.get(), 1), null, sized(TGAmmo.NUCLEAR_POWER_CELL_EMPTY.get(), 1),
                 fluid(water, 1000), new ItemStack(TGAmmo.NUCLEAR_POWER_CELL.get()), true, 40);
         chemLab(output, "slime_ball", sized(Items.GREEN_DYE, 1), sized(TGItems.RAW_RUBBER.get(), 1), null,
