@@ -1401,7 +1401,7 @@
         },
         {
           "name": "hand_left",
-          "parent": "root",
+          "parent": "pump",
           "pivot": [
             -1.5,
             -3.2,
