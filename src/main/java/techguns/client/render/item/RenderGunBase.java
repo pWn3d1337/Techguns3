@@ -649,6 +649,7 @@ public class RenderGunBase extends RenderItemBase {
         }
         float scale = effect.scale();
         if (firstPerson) {
+            at.add(effect.offset());
             if (effect.jitter().isPresent()) {
                 GunDisplay.Jitter jitter = effect.jitter().get();
                 scale += jitter.scale() * jitterScale;
@@ -684,7 +685,7 @@ public class RenderGunBase extends RenderItemBase {
         }
         Optional<GunDisplay.Jitter> jitter = effect.jitterX != 0f || effect.jitterY != 0f || effect.jitterScale != 0f
                 ? Optional.of(new GunDisplay.Jitter(effect.jitterX, effect.jitterY, effect.jitterScale)) : Optional.empty();
-        return new GunDisplay.Effect(effect.screenEffect, effect.effectScale, effect.effectScale_3p, jitter);
+        return new GunDisplay.Effect(effect.screenEffect, effect.effectScale, effect.effectScale_3p, jitter, new Vector3f());
     }
 
     protected void drawScope(PoseStack poseStack, MultiBufferSource buffers, @Nullable IScreenEffect scope, float scale, float fireProgress,

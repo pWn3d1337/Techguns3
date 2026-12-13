@@ -167,13 +167,16 @@ public record GunDisplay(Optional<Motion> recoil, Optional<Motion> reload, Optio
      * @param scale            size in first person
      * @param thirdPersonScale size in third person, relative to {@code scale}
      * @param jitter           random change per shot
+     * @param offset           fixed shift from the marker bone in first person (x, y, z in blocks, x to the right), e.g.
+     *                         to line a flash up with the bullets
      */
-    public record Effect(IScreenEffect effect, float scale, float thirdPersonScale, Optional<Jitter> jitter) {
+    public record Effect(IScreenEffect effect, float scale, float thirdPersonScale, Optional<Jitter> jitter, Vector3f offset) {
         public static final Codec<Effect> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ScreenEffects.CODEC.fieldOf("effect").forGetter(Effect::effect),
                 Codec.FLOAT.optionalFieldOf("scale", 1f).forGetter(Effect::scale),
                 Codec.FLOAT.optionalFieldOf("third_person_scale", 0.5f).forGetter(Effect::thirdPersonScale),
-                Jitter.CODEC.optionalFieldOf("jitter").forGetter(Effect::jitter)
+                Jitter.CODEC.optionalFieldOf("jitter").forGetter(Effect::jitter),
+                ExtraCodecs.VECTOR3F.optionalFieldOf("first_person_offset", new Vector3f()).forGetter(Effect::offset)
         ).apply(i, Effect::new));
     }
 

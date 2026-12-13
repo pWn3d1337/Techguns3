@@ -1,6 +1,11 @@
 {
   "muzzle_flash": {
     "effect": "minigun",
+    "first_person_offset": [
+      -0.07,
+      0.0,
+      0.0
+    ],
     "scale": 0.8
   },
   "parts": [
