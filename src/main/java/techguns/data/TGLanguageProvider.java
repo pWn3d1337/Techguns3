@@ -558,6 +558,8 @@ public class TGLanguageProvider extends LanguageProvider {
         add("tooltip.techguns.tool.mining_head", "Mining head: %s");
         add("tooltip.techguns.tool.break_speed", "Break speed: %s");
         add("tooltip.techguns.tool.mining_radius", "Mining area: %sx%s");
+        add("tooltip.techguns.tool.sneak_silk_touch", "While sneaking: %s");
+        add("tooltip.techguns.tool.silk_touch", "Silk Touch");
         add("techguns.tool_class.pickaxe", "Pickaxe");
         add("techguns.tool_class.axe", "Axe");
         add("techguns.tool_class.shovel", "Shovel");

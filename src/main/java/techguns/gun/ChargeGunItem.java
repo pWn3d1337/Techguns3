@@ -154,9 +154,14 @@ public class ChargeGunItem extends GunItem {
         playSound(level, player, sounds().fire().get(), SOUND_VOLUME);
     }
 
+    /** Extra damage of a charged shot before the charge scales it (mining heads of the power hammer). */
+    protected float chargedDamageBonus(ItemStack stack) {
+        return 0.0f;
+    }
+
     private void spawnCharged(Level level, LivingEntity shooter, ItemStack stack, float spread, float forwardOffset, float charge, int ammo,
                               FirePos firePos) {
-        ShotParams params = shotParams(level, shooter, stack, spread, 1.0f, firePos, null);
+        ShotParams params = shotParams(level, shooter, stack, spread, 1.0f, firePos, null).withDamageBonus(chargedDamageBonus(stack));
         Projectile entity = factory(stack) instanceof ChargedProjectileFactory<?> charged
                 ? charged.createCharged(params, charge, ammo)
                 : factory(stack).create(params);

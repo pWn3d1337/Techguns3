@@ -1197,5 +1197,7 @@
   "tooltip.techguns.tool.class_level": " %s: %s",
   "tooltip.techguns.tool.classes": "Tool classes: %s",
   "tooltip.techguns.tool.mining_head": "Mining head: %s",
-  "tooltip.techguns.tool.mining_radius": "Mining area: %sx%s"
+  "tooltip.techguns.tool.mining_radius": "Mining area: %sx%s",
+  "tooltip.techguns.tool.silk_touch": "Silk Touch",
+  "tooltip.techguns.tool.sneak_silk_touch": "While sneaking: %s"
 }

@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -27,6 +28,7 @@ import techguns.gun.GunClientEffects;
 import techguns.gun.GunHands;
 import techguns.gun.GunItem;
 import techguns.gun.LockOnGunItem;
+import techguns.gun.MeleeToolItem;
 import techguns.gun.GunStats;
 import techguns.gun.ShooterState;
 import techguns.network.TGNetwork;
@@ -117,6 +119,14 @@ public final class ClientGunController implements GunClientEffects {
     }
 
     @Override
+    public void onToolSwing(LivingEntity shooter, InteractionHand hand, int recoilTicks) {
+        ShooterValues values = ShooterValues.of(shooter.getId());
+        if (!values.recoil(hand).isActive()) {
+            values.startRecoil(hand, recoilTicks, 0f);
+        }
+    }
+
+    @Override
     public void onReloadStarted(LivingEntity shooter, InteractionHand hand, int reloadTicks) {
         ShooterValues.of(shooter.getId()).startReload(hand, reloadTicks);
     }
@@ -185,6 +195,9 @@ public final class ClientGunController implements GunClientEffects {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         tickJetpack(mc, player);
+        if (player != null && player.getMainHandItem().getItem() instanceof MeleeToolItem) {
+            keepToolRaised(mc.gameRenderer.itemInHandRenderer, player.getMainHandItem());
+        }
         if (player == null || mc.screen != null || player.isSpectator()) {
             attackWasDown = false;
             useWasDown = false;
@@ -268,6 +281,17 @@ public final class ClientGunController implements GunClientEffects {
 
     }
 
+    /**
+     * Vanilla lowers the held item while the attack cooldown recovers. Melee tools stay up (Techguns 2
+     * {@code ItemRenderHack.getAttackStrengthForRendering}); only equipping another item still lowers them.
+     */
+    private static void keepToolRaised(ItemInHandRenderer renderer, ItemStack held) {
+        // MIGRATION(26.x): private equip progress fields of ItemInHandRenderer (access transformer)
+        if (renderer.mainHandItem == held && renderer.mainHandHeight >= 0.1f) {
+            renderer.mainHandHeight = Math.min(1.0f, renderer.oMainHandHeight + 0.4f);
+        }
+    }
+
     private void tryShoot(LocalPlayer player, GunItem gun, ItemStack stack, InteractionHand hand) {
         if (ShooterState.of(player).fireDelay(hand) > 0) {
             return;
@@ -285,6 +309,12 @@ public final class ClientGunController implements GunClientEffects {
             return;
         }
         if (event.isAttack() && player.getMainHandItem().getItem() instanceof GunItem gun && gun.shootsWithLeftClick()) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        }
+        // no attacking or mining while a melee tool reloads (Techguns 2)
+        if (event.isAttack() && player.getMainHandItem().getItem() instanceof MeleeToolItem
+                && ShooterValues.of(player.getId()).reload(InteractionHand.MAIN_HAND).isActive()) {
             event.setCanceled(true);
             event.setSwingHand(false);
         }

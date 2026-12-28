@@ -128,7 +128,7 @@ public class TGGunHandTests {
         helper.assertTrue(tooltipKeys(TGGuns.COMBAT_SHOTGUN.get(), false).contains("tooltip.techguns.gun.damage_pellets"), "Shotguns show the pellets");
         List<String> drill = tooltipKeys(TGGuns.MINING_DRILL.get(), true);
         helper.assertTrue(drill.containsAll(List.of("tooltip.techguns.tool.mining_head", "tooltip.techguns.tool.break_speed",
-                "tooltip.techguns.tool.mining_radius")), "Detailed drill tooltip: " + drill);
+                "tooltip.techguns.tool.mining_radius", "tooltip.techguns.tool.sneak_silk_touch")), "Detailed drill tooltip: " + drill);
         helper.succeed();
     }
 }
