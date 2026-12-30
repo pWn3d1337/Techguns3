@@ -236,6 +236,25 @@ public class TGMeleeToolTests {
         helper.succeed();
     }
 
+    /** Blocks without hardness break at once, so they must not take the harder blocks of the plane along. */
+    @GameTest(template = ARENA)
+    public static void instantBreakBlockDoesNotBreakHarderPlane(GameTestHelper helper) {
+        ItemStack stack = tool((MeleeToolItem) TGGuns.MINING_DRILL.get(), 10, 0);
+        ServerPlayer player = miner(helper, stack);
+        wall(helper, Blocks.STONE);
+        helper.setBlock(CENTER, Blocks.SLIME_BLOCK);
+
+        player.gameMode.destroyBlock(helper.absolutePos(CENTER));
+
+        helper.assertTrue(helper.getBlockState(CENTER).isAir(), "The slime block itself breaks");
+        helper.assertTrue(wallLeft(helper) == 8, "The stone around it should stay, left " + wallLeft(helper));
+
+        wall(helper, Blocks.SLIME_BLOCK);
+        player.gameMode.destroyBlock(helper.absolutePos(CENTER));
+        helper.assertTrue(wallLeft(helper) == 0, "A plane of only instant blocks breaks together, left " + wallLeft(helper));
+        helper.succeed();
+    }
+
     @GameTest(template = ARENA)
     public static void emptyDrillMinesOneBlock(GameTestHelper helper) {
         ItemStack stack = tool((MeleeToolItem) TGGuns.MINING_DRILL.get(), 0, 0);

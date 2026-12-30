@@ -35,7 +35,8 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 /**
  * Events of the melee tools: silk touch while sneaking, sweep effects and area mining (mining drill). For the area
  * Fabric patched block breaking with mixins; NeoForge's break speed and break events do the same: the plane is mined at
- * the speed of its hardest block, and breaking the target also breaks the rest of the plane.
+ * the speed of its hardest block, and breaking the target also breaks the rest of the plane. An instantly breaking target
+ * breaks alone if the plane has harder blocks.
  */
 public final class MeleeToolEvents {
     /** Guards the extra block breaks, which fire break events themselves. */
@@ -133,7 +134,13 @@ public final class MeleeToolEvents {
         if (!(stack.getItem() instanceof MeleeToolItem)) {
             return;
         }
-        List<BlockPos> blocks = plane(player.level(), player, stack, event.getPos());
+        Level level = player.level();
+        List<BlockPos> blocks = plane(level, player, stack, event.getPos());
+        // a block without hardness (TNT, slime) breaks at once whatever the break speed, so it must not take harder blocks along
+        if (!player.isCreative() && event.getState().getDestroySpeed(level, event.getPos()) <= 0.0f
+                && blocks.stream().anyMatch(pos -> level.getBlockState(pos).getDestroySpeed(level, pos) > 0.0f)) {
+            return;
+        }
         breakingPlane = true;
         try {
             for (BlockPos pos : blocks) {
