@@ -87,9 +87,20 @@ public class TechgunsClient {
         MiningPlaneOutline.init(NeoForge.EVENT_BUS);
         techguns.client.render.NightVisionShader.init(modEventBus, NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(ExtraSlotsScreen::onInventoryScreenInit);
+        NeoForge.EVENT_BUS.addListener(TechgunsClient::hideArmorAttributeLines);
         NeoForge.EVENT_BUS.addListener(TGDebugCommands::register);
         // a server's stat overrides must not stay active in the next world
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> techguns.stats.StatOverrides.clear());
+    }
+
+    /**
+     * No "When on Body" attribute block for Techguns armor: its own tooltip lists the values, and the vanilla lines would
+     * show the category armor as differences. Attributes added by enchantments or other mods are still listed.
+     */
+    private static void hideArmorAttributeLines(net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent event) {
+        if (event.getStack().getItem() instanceof techguns.armor.TGArmorItem armor) {
+            armor.getDefaultAttributeModifiers(event.getStack()).modifiers().forEach(entry -> event.skipId(entry.modifier().id()));
+        }
     }
 
     private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {

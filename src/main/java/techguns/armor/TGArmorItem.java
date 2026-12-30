@@ -327,8 +327,7 @@ public class TGArmorItem extends ArmorItem implements RepairMaterial.Repairable 
         }
         activeBonuses(stack).forEach((attribute, value) -> builder.add(attribute,
                 modifier(attribute.unwrapKey().map(key -> key.location().getPath()).orElse("bonus"), value), slot));
-        // the vanilla lines would show the category differences; the tooltip lists the real values instead
-        return builder.build().withTooltip(false);
+        return builder.build();
     }
 
     private AttributeModifier modifier(String name, double value) {
@@ -389,10 +388,10 @@ public class TGArmorItem extends ArmorItem implements RepairMaterial.Repairable 
         if (toughness() > 0.0f) {
             tooltip.add(Component.translatable("tooltip.techguns.armor.toughness", FORMAT.format(toughness())).withStyle(ChatFormatting.GRAY));
         }
+        activeBonuses(stack).forEach((attribute, value) -> tooltip.add(bonusLine(attribute, value)));
         if (bonus(TGAttributes.ACTIVE_CAMOUFLAGE) > 0.0) {
             tooltip.add(Component.translatable("tooltip.techguns.armor.active_camouflage").withStyle(ChatFormatting.GRAY));
         }
-        activeBonuses(stack).forEach((attribute, value) -> tooltip.add(bonusLine(attribute, value)));
     }
 
     /** Armor values as a row of category icons (see {@code ClientArmorTooltip}). */
