@@ -1155,11 +1155,8 @@ public class TGRecipeProvider extends RecipeProvider {
         shield(output, TGArmors.RIOT_SHIELD.get(), TGTags.Items.ingot("steel"), "igi", "isi", "igi");
         shield(output, TGArmors.BALLISTIC_SHIELD.get(), TGTags.Items.plate("obsidian_steel"), "igi", "isi", "iii");
         shield(output, TGArmors.ADVANCED_SHIELD.get(), TGTags.Items.plate("carbon"), "igi", "isi", "iii");
-        // not in Techguns 2: a ballistic shield plated with steel
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TGArmors.HEAVY_SHIELD.get())
-                .pattern("pgp").pattern("psp").pattern("ppp")
-                .define('p', TGTags.Items.plate("steel")).define('g', Tags.Items.GLASS_PANES).define('s', TGArmors.BALLISTIC_SHIELD.get())
-                .unlockedBy("has_ballistic_shield", has(TGArmors.BALLISTIC_SHIELD.get())).save(output, TGIds.id("heavy_shield"));
+        // not in Techguns 2: the advanced shield's recipe with netherite plates
+        shield(output, TGArmors.HEAVY_SHIELD.get(), TGTags.Items.plate("netherite"), "igi", "isi", "iii");
     }
 
     private static void shield(RecipeOutput output, Item shield, TagKey<Item> material, String... pattern) {

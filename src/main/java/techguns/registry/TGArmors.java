@@ -331,11 +331,11 @@ public final class TGArmors {
     public static final DeferredItem<TGShieldItem> RIOT_SHIELD = shield("riot_shield", 1200, ShieldStats.RIOT_SHIELD, TGTags.Items.ingot("steel"));
     public static final DeferredItem<TGShieldItem> BALLISTIC_SHIELD = shield("ballistic_shield", 2400, ShieldStats.BALLISTIC_SHIELD,
             TGTags.Items.plate("obsidian_steel"));
-    /** Not in Techguns 2 (model only); stats and recipe are new, see ShieldStats.HEAVY_SHIELD. */
-    public static final DeferredItem<TGShieldItem> HEAVY_SHIELD = shield("heavy_shield", 2800, ShieldStats.HEAVY_SHIELD,
-            TGTags.Items.plate("steel"));
     public static final DeferredItem<TGShieldItem> ADVANCED_SHIELD = shield("advanced_shield", 3200, ShieldStats.ADVANCED_SHIELD,
             TGTags.Items.plate("carbon"));
+    /** Not in Techguns 2 (model only); stats and recipe are new, see ShieldStats.HEAVY_SHIELD. */
+    public static final DeferredItem<TGShieldItem> HEAVY_SHIELD = shield("heavy_shield", 3600, ShieldStats.HEAVY_SHIELD,
+            TGTags.Items.plate("netherite"));
 
     public static List<DeferredItem<TGShieldItem>> shields() {
         return Collections.unmodifiableList(SHIELDS);

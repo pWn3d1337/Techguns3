@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_ballistic_shield": {
+    "has_shield": {
       "conditions": {
         "items": [
           {
-            "items": "techguns:ballistic_shield"
+            "items": "minecraft:shield"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_ballistic_shield"
+      "has_shield"
     ]
   ],
   "rewards": {

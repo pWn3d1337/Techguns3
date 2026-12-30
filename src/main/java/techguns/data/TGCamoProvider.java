@@ -186,6 +186,15 @@ public final class TGCamoProvider {
                 camo("black", "Black", "advanced_shield"),
                 camo("grey", "Grey", "advanced_shield_silver"),
                 camo("dark_green", "Dark Green", "advanced_shield_green"))));
+        // not in Techguns 2: skins matching the power armor and power armor Mk2 camos
+        groups.add(new Group(List.of(TGArmors.HEAVY_SHIELD.get()), Kind.SHIELD, List.of(
+                camo("default", "Default", "heavy_shield"),
+                camo("paladin", "Paladin", "heavy_shield_paladin"),
+                camo("outcast", "Outcast", "heavy_shield_outcast"),
+                camo("mk2_darkgrey", "Mk2 Dark Grey", "heavy_shield_mk2_darkgrey"),
+                camo("mk2_grey", "Mk2 Grey", "heavy_shield_mk2_grey"),
+                camo("mk2_black", "Mk2 Black", "heavy_shield_mk2_black"),
+                camo("mk2_white", "Mk2 White", "heavy_shield_mk2_white"))));
         // --- Extra-slot gear (Techguns 2 ClientProxy texture lists, camo names from its lang; index 0 has no 1.12 name) ---
         groups.add(new Group(List.of(slotItem("jetpack")), Kind.SLOT, List.of(
                 camo("default", "Default", "jetpack"),
