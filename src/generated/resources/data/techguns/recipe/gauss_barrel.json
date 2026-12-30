@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "b": {
+      "item": "techguns:carbon_barrel"
+    },
+    "c": {
+      "item": "techguns:circuit_board_elite"
+    },
+    "p": {
+      "tag": "c:plates/titanium"
+    },
+    "w": {
+      "item": "techguns:gold_wire"
+    }
+  },
+  "pattern": [
+    "pww",
+    "bbc",
+    "pww"
+  ],
+  "result": {
+    "count": 1,
+    "id": "techguns:gauss_barrel"
+  }
+}

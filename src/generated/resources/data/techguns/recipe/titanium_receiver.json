@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "c": {
+      "item": "techguns:circuit_board_elite"
+    },
+    "r": {
+      "item": "techguns:carbon_receiver"
+    },
+    "t": {
+      "tag": "c:plates/titanium"
+    }
+  },
+  "pattern": [
+    "ttt",
+    " rc",
+    "  t"
+  ],
+  "result": {
+    "count": 1,
+    "id": "techguns:titanium_receiver"
+  }
+}

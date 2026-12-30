@@ -24,6 +24,11 @@ public final class TGTags {
             return common("ores/" + material);
         }
 
+        /** {@code c:storage_blocks/<material>}; raw blocks use {@code raw_<metal>} as the material. */
+        public static TagKey<Block> storageBlock(String material) {
+            return common("storage_blocks/" + material);
+        }
+
         private static TagKey<Block> common(String path) {
             return TagKey.create(Registries.BLOCK, TGIds.of("c", path));
         }
@@ -90,6 +95,11 @@ public final class TGTags {
 
         public static TagKey<Item> ore(String material) {
             return common("ores/" + material);
+        }
+
+        /** {@code c:storage_blocks/<material>}; raw blocks use {@code raw_<metal>} as the material. */
+        public static TagKey<Item> storageBlock(String material) {
+            return common("storage_blocks/" + material);
         }
 
         public static TagKey<Item> rawMaterial(String material) {

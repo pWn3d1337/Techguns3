@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.effect.MobEffects;
+import techguns.player.TGPlayerData;
 import net.minecraft.world.item.ItemStack;
 import techguns.TGIds;
 import techguns.Techguns;
@@ -71,9 +71,12 @@ public final class SlotGearRegistry {
         ENTRIES.put(id, new Entry(model, null, TGIds.id("textures/armors/" + texture + ".png"), null, prepare));
     }
 
-    /** Night vision goggles are flipped down while the night vision effect is active. */
+    /**
+     * Night vision goggles are flipped down while the wearer's night vision is on (Techguns 2 checked the effect, which
+     * other players' clients don't know; the server sends the state to everyone tracking the wearer).
+     */
     private static void prepareGoggles(SlotGearModel model, AbstractClientPlayer player) {
-        boolean on = player.hasEffect(MobEffects.NIGHT_VISION);
+        boolean on = TGPlayerData.of(player).nightVisionActive();
         for (String name : new String[] {"Mid", "Mount", "Left", "Right"}) {
             model.part(name).visible = on;
             model.part(name + "_off").visible = !on;

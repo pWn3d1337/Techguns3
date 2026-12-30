@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import techguns.NightVisionEffect;
 import techguns.Techguns;
 import techguns.client.TGKeyMappings;
 import techguns.core.damage.TGDamageCategory;
@@ -30,6 +31,11 @@ public class TGLanguageProvider extends LanguageProvider {
     /** English names that differ from the title-cased registry name. */
     private static final Map<String, String> NAME_OVERRIDES = Map.ofEntries(
             Map.entry("biomass", "Bio Mass"),
+            // vanilla naming: Block of Iron, Block of Raw Iron
+            Map.entry("tin_block", "Block of Tin"), Map.entry("raw_tin_block", "Block of Raw Tin"),
+            Map.entry("lead_block", "Block of Lead"), Map.entry("raw_lead_block", "Block of Raw Lead"),
+            Map.entry("titanium_block", "Block of Titanium"), Map.entry("raw_titanium_block", "Block of Raw Titanium"),
+            Map.entry("uranium_block", "Block of Uranium"), Map.entry("raw_uranium_block", "Block of Raw Uranium"),
             Map.entry("rad_away", "RadAway"), Map.entry("rad_pills", "Anti-RAD Pills"),
             // Phase 5c3 (Techguns 2 lang: tile.techguns.orecluster.*, item.techguns.oredrill*)
             Map.entry("explosive_charge", "Mining Charge"),
@@ -552,6 +558,8 @@ public class TGLanguageProvider extends LanguageProvider {
         add("tooltip.techguns.tool.mining_head", "Mining head: %s");
         add("tooltip.techguns.tool.break_speed", "Break speed: %s");
         add("tooltip.techguns.tool.mining_radius", "Mining area: %sx%s");
+        add("tooltip.techguns.tool.sneak_silk_touch", "While sneaking: %s");
+        add("tooltip.techguns.tool.silk_touch", "Silk Touch");
         add("techguns.tool_class.pickaxe", "Pickaxe");
         add("techguns.tool_class.axe", "Axe");
         add("techguns.tool_class.shovel", "Shovel");
@@ -574,6 +582,8 @@ public class TGLanguageProvider extends LanguageProvider {
         add("attribute.name.techguns.radiation_resistance", "Radiation Resistance");
         add("attribute.name.techguns.oxygen_gear", "Oxygen Gear");
         add("attribute.name.techguns.step_assist", "Step Assist");
+        add("attribute.name.techguns.active_camouflage", "Active Camouflage");
+        add("tooltip.techguns.armor.active_camouflage", "Full set: invisible while sneaking");
         add("tooltip.techguns.armor.power", "Power: %s/%s");
         add("tooltip.techguns.armor.power_type", "Power type: %s");
         add("tooltip.techguns.armor.power_type_battery", "Power type: %s (%s)");
@@ -583,6 +593,26 @@ public class TGLanguageProvider extends LanguageProvider {
         add("message.techguns.toggle.night_vision", "Night Vision: %s");
         add("message.techguns.toggle.jetpack", "Jetpack: %s");
         add("message.techguns.toggle.safe_mode", "Safe Mode: %s");
+        add("message.techguns.toggle.hud", "HUD Icons: %s");
+        // the toggle buttons of the Techguns inventory tab: the Techguns 2 tgguitooltip texts and line breaks, which keeps their translations
+        add("gui.techguns.toggle.current", "Current state");
+        add("gui.techguns.toggle.on", "Enabled");
+        add("gui.techguns.toggle.off", "Disabled");
+        add("gui.techguns.toggle.hud", "Toggle HUD Icons");
+        add("gui.techguns.toggle.hud.desc1", "Shows icons for current");
+        add("gui.techguns.toggle.hud.desc2", " states in the players HUD");
+        add("gui.techguns.toggle.night_vision", "Toggle Night Vision");
+        add("gui.techguns.toggle.night_vision.desc1", "Enables nightvision if");
+        add("gui.techguns.toggle.night_vision.desc2", " provided by armor");
+        add("gui.techguns.toggle.safe_mode", "Toggle Safe Mode");
+        add("gui.techguns.toggle.safe_mode.desc1", "In safe mode guns don't");
+        add("gui.techguns.toggle.safe_mode.desc2", " destroy or ignite blocks.");
+        add("gui.techguns.toggle.step_assist", "Toggle Step Assist");
+        add("gui.techguns.toggle.step_assist.desc1", "Allows to step up a whole");
+        add("gui.techguns.toggle.step_assist.desc2", " block if provided by armor");
+        add("gui.techguns.toggle.jetpack", "Toggle Jetpack");
+        add("gui.techguns.toggle.jetpack.desc1", "Enables your Jetpack");
+        add("gui.techguns.toggle.jetpack.desc2", " when you jump");
         add(TGKeyMappings.TOGGLE_NIGHT_VISION.getName(), "Toggle Night Vision");
         add(TGKeyMappings.TOGGLE_JETPACK.getName(), "Toggle Jetpack");
         add("tooltip.techguns.slot", "Slot: %s");
@@ -660,6 +690,13 @@ public class TGLanguageProvider extends LanguageProvider {
         add("techguns.configuration.tgArmorSystem", "Techguns Armor System");
         add("techguns.configuration.damagePvP", "PvP Damage Multiplier");
         add("techguns.configuration.damageFactorNPC", "NPC Damage Multiplier");
+        add("techguns.configuration.section.techguns.client.toml", "Techguns 3 Client Config");
+        add("techguns.configuration.section.techguns.client.toml.title", "Techguns 3 Client Config");
+        add("techguns.configuration.firstPersonArms", "First Person Arms");
+        add("techguns.configuration.nightVisionEffect", "Night Vision Effect");
+        add(NightVisionEffect.VANILLA.translationKey(), "Vanilla");
+        add(NightVisionEffect.ANIMATED.translationKey(), "Animated");
+        add(NightVisionEffect.STATIC.translationKey(), "Static");
     }
 
     private void addDamage() {

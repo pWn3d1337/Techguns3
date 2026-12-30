@@ -4,17 +4,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
 import net.minecraft.commands.Commands;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import techguns.client.gun.ClientGunController;
 import techguns.client.model.TGGeoBridge;
 import techguns.client.model.TGGeoExporter;
+import techguns.Techguns;
+import techguns.client.render.item.FirstPersonArms;
+import techguns.client.render.item.GunConversion;
+import techguns.client.render.item.GunRenderState;
 import techguns.client.model.gun.ModelSawedOff;
 import techguns.client.model.gun.ModelChainsaw;
 import techguns.client.model.gun.ModelGrapplingHook;
@@ -54,7 +63,41 @@ import techguns.client.render.entity.RenderLateEntityRenderer;
  * Not registered in production builds.
  */
 public final class TGDebugCommands {
+    /** Pending {@code /tgdebug shot}: file name and client ticks left; null = none. */
+    private static String shotName;
+    private static int shotTicks;
+    private static boolean shotListener;
+
     private TGDebugCommands() {
+    }
+
+    /** Pending {@code /tgdebug shotseq}: guns still to hold and shoot, and the delay after each swap. */
+    private static final java.util.ArrayDeque<String> shotGuns = new java.util.ArrayDeque<>();
+    private static int shotDelay;
+
+    private static void scheduleShot(String name, int delay) {
+        shotName = name;
+        shotTicks = delay;
+        if (!shotListener) {
+            shotListener = true;
+            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tickShots());
+        }
+    }
+
+    private static void tickShots() {
+        Minecraft mc = Minecraft.getInstance();
+        if (shotName != null && shotTicks-- <= 0) {
+            String file = shotName + ".png";
+            shotName = null;
+            Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), message -> {
+            });
+        } else if (shotName == null && !shotGuns.isEmpty() && mc.player != null) {
+            // the next gun of the sequence into the selected hotbar slot, then a shot once it is equipped
+            String gun = shotGuns.poll();
+            mc.player.connection.sendCommand("item replace entity @s hotbar." + mc.player.getInventory().selected + " with techguns:" + gun);
+            shotName = gun;
+            shotTicks = shotDelay;
+        }
     }
 
     public static void register(RegisterClientCommandsEvent event) {
@@ -118,6 +161,13 @@ public final class TGDebugCommands {
                             ClientGunController.get().toggleZoomForHeldGun();
                             return 1;
                         }))
+                .then(Commands.literal("animevents")
+                        .executes(ctx -> {
+                            // prints every fired sound, particle and instruction keyframe of gun animations
+                            boolean on = techguns.client.render.geo.GunAnimationEvents.toggleDebug();
+                            ctx.getSource().sendSystemMessage(Component.literal("Animation event log: " + on));
+                            return 1;
+                        }))
                 .then(Commands.literal("fx")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .executes(ctx -> {
@@ -139,6 +189,82 @@ public final class TGDebugCommands {
                             ctx.getSource().sendSystemMessage(Component.literal("Geo models: " + TGGeoBridge.enabled()));
                             return 1;
                         }))
+                .then(Commands.literal("handpreview")
+                        .executes(ctx -> {
+                            // draws the hand bones' arm-sized preview cubes, to check the first-person arms against them
+                            TGGeoBridge.setHandPreview(!TGGeoBridge.handPreview());
+                            ctx.getSource().sendSystemMessage(Component.literal("Hand bone preview: " + TGGeoBridge.handPreview()));
+                            return 1;
+                        }))
+                .then(Commands.literal("eyepos")
+                        .executes(ctx -> {
+                            // the first-person camera in the held gun's model space (Blockbench coordinates), to view
+                            // hand bones in Blockbench as the game shows them; also written to the log
+                            String report = FirstPersonArms.eyeReport();
+                            if (report == null) {
+                                report = "No first-person gun drawn yet";
+                            }
+                            Techguns.LOGGER.info("Eye position: {}", report);
+                            ctx.getSource().sendSystemMessage(Component.literal(report));
+                            return 1;
+                        }))
+                .then(Commands.literal("shot")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .then(Commands.argument("delay", IntegerArgumentType.integer(0, 200))
+                                        .executes(ctx -> {
+                                            // saves a screenshot (run/screenshots/<name>.png) after the delay, e.g. once a
+                                            // newly held gun's equip animation is over; for comparing many guns by file
+                                            scheduleShot(StringArgumentType.getString(ctx, "name"), IntegerArgumentType.getInteger(ctx, "delay"));
+                                            return 1;
+                                        }))))
+                .then(Commands.literal("shotseq")
+                        .then(Commands.argument("delay", IntegerArgumentType.integer(0, 200))
+                                .then(Commands.argument("guns", StringArgumentType.greedyString())
+                                        .executes(ctx -> {
+                                            // holds each gun in turn (item replace into the selected slot) and saves a
+                                            // screenshot run/screenshots/<gun>.png after the delay
+                                            shotGuns.addAll(List.of(StringArgumentType.getString(ctx, "guns").split(" ")));
+                                            shotDelay = IntegerArgumentType.getInteger(ctx, "delay");
+                                            scheduleShot(null, 0);
+                                            return 1;
+                                        }))))
+                .then(Commands.literal("reloadres")
+                        .executes(ctx -> {
+                            // F3+T for tools without key input: reloads the resource packs (run processResources first
+                            // so the dev client sees changed source assets)
+                            Minecraft.getInstance().reloadResourcePacks();
+                            ctx.getSource().sendSystemMessage(Component.literal("Reloading resource packs"));
+                            return 1;
+                        }))
+                .then(Commands.literal("mainarm")
+                        .executes(ctx -> {
+                            // switches the main arm (left-side gun draws, mirrored first-person arms)
+                            Minecraft mc = Minecraft.getInstance();
+                            HumanoidArm arm = mc.options.mainHand().get().getOpposite();
+                            mc.options.mainHand().set(arm);
+                            mc.options.broadcastOptions();
+                            ctx.getSource().sendSystemMessage(Component.literal("Main arm: " + arm));
+                            return 1;
+                        }))
+                .then(Commands.literal("pose")
+                        .then(Commands.literal("off").executes(ctx -> {
+                            GunRenderState.debugPose = null;
+                            ctx.getSource().sendSystemMessage(Component.literal("Gun pose: live"));
+                            return 1;
+                        }))
+                        .then(Commands.argument("timer", StringArgumentType.word())
+                                .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(List.of("fire", "reload", "zoom", "charge"), builder))
+                                .then(Commands.argument("progress", FloatArgumentType.floatArg(0f, 1f))
+                                        .executes(ctx -> {
+                                            // freezes the held gun's timers, to compare the code and the model-file motion (/tgdebug geo)
+                                            String timer = StringArgumentType.getString(ctx, "timer");
+                                            float progress = FloatArgumentType.getFloat(ctx, "progress");
+                                            GunRenderState.debugPose = new float[]{timer.equals("fire") ? progress : 0f,
+                                                    timer.equals("reload") ? progress : 0f, timer.equals("zoom") ? progress : 0f,
+                                                    timer.equals("charge") ? progress : 0f};
+                                            ctx.getSource().sendSystemMessage(Component.literal("Gun pose: " + timer + " " + progress));
+                                            return 1;
+                                        }))))
                 .then(Commands.literal("reloadanim")
                         .then(Commands.argument("ticks", IntegerArgumentType.integer(1, 1200))
                                 .executes(ctx -> {
@@ -151,9 +277,57 @@ public final class TGDebugCommands {
                                     }
                                     return 1;
                                 })))
+                .then(Commands.literal("convertgun")
+                        .then(Commands.literal("charge")
+                                .executes(ctx -> {
+                                    var player = Minecraft.getInstance().player;
+                                    if (player == null) {
+                                        return 0;
+                                    }
+                                    var assets = Minecraft.getInstance().gameDirectory.toPath().toAbsolutePath().normalize().getParent()
+                                            .resolve("src/main/resources/assets/techguns");
+                                    ctx.getSource().sendSystemMessage(Component.literal(
+                                            GunConversion.requestMarker(player.getMainHandItem().getItem(), assets, GunConversion.CHARGE)));
+                                    return 1;
+                                }))
+                        .then(Commands.literal("muzzle")
+                                .executes(ctx -> {
+                                    // only the muzzle marker bone (reports the computed position if the gun has one)
+                                    var player = Minecraft.getInstance().player;
+                                    if (player == null) {
+                                        return 0;
+                                    }
+                                    var assets = Minecraft.getInstance().gameDirectory.toPath().toAbsolutePath().normalize().getParent()
+                                            .resolve("src/main/resources/assets/techguns");
+                                    try {
+                                        ctx.getSource().sendSystemMessage(Component.literal(
+                                                GunConversion.requestMuzzle(player.getMainHandItem().getItem(), assets)));
+                                    } catch (Exception e) {
+                                        ctx.getSource().sendSystemMessage(Component.literal("Conversion failed: " + e.getMessage()));
+                                    }
+                                    return 1;
+                                }))
+                        .executes(ctx -> {
+                            // seeds the held gun's source geo and animation files (root pivot, aim) from its code renderer
+                            var player = Minecraft.getInstance().player;
+                            if (player == null) {
+                                return 0;
+                            }
+                            var assets = Minecraft.getInstance().gameDirectory.toPath().toAbsolutePath().normalize().getParent()
+                                    .resolve("src/main/resources/assets/techguns");
+                            try {
+                                for (String line : GunConversion.convert(player.getMainHandItem().getItem(), assets)) {
+                                    ctx.getSource().sendSystemMessage(Component.literal(line));
+                                }
+                            } catch (Exception e) {
+                                ctx.getSource().sendSystemMessage(Component.literal("Conversion failed: " + e.getMessage()));
+                            }
+                            return 1;
+                        }))
                 .then(Commands.literal("exportgeo")
                         .executes(ctx -> {
-                            // writes run/geo_export/<id>.geo.json from the Java gun models (copy to assets/techguns/geo/item)
+                            // writes run/geo_export/<id>.geo.json from the Java gun models (copy to assets/techguns/geo/item);
+                            // the files of RenderGunBase90 guns then need the turn of tools/geo_turn.py
                             try {
                                 var dir = Minecraft.getInstance().gameDirectory.toPath().resolve("geo_export");
                                 TGGeoExporter.export(new ModelM4(), "m4",
@@ -162,7 +336,7 @@ public final class TGDebugCommands {
                                 TGGeoExporter.export(new ModelLasergun(), "lasergun", Map.of(), Set.of("Glow1", "Glow2", "Glow3", "Glow5"), dir);
                                 ModelRocketLauncher launcher = new ModelRocketLauncher();
                                 TGGeoExporter.export(launcher, "rocket_launcher", Map.of(), Set.of(), dir);
-                                TGGeoExporter.export(launcher.partModel(1), "rocket_launcher_rocket", Map.of(), Set.of(), dir);
+                                TGGeoExporter.export(launcher.partModel(1), "rocket_launcher_1", Map.of(), Set.of(), dir);
                                 TGGeoExporter.export(new ModelRevolver(), "revolver", Map.of(), Set.of(), dir);
                                 TGGeoExporter.export(new ModelGoldenRevolver(), "golden_revolver", Map.of(), Set.of(), dir);
                                 ModelPistol pistol = new ModelPistol();

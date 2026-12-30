@@ -76,8 +76,9 @@ public class TurretRenderer extends EntityRenderer<TurretEntity> {
             poseStack.translate(0.0f, 1.5f, 0.0f);
             poseStack.mulPose(Axis.XP.rotationDegrees(180.0f));
         }
-        // the model's front is +z; the standing turret's flipped frame turns it to -z, so it needs another half turn
-        poseStack.mulPose(Axis.YP.rotationDegrees(yaw * mirror + (hanging ? 0.0f : 180.0f)));
+        // Techguns 2: yaw for a standing turret, mirrored plus a half turn for a hanging one; the gun's barrel points along
+        // the frame's -z, so the extra half turn this had for standing turrets made guns point backwards
+        poseStack.mulPose(Axis.YP.rotationDegrees(yaw * mirror + (hanging ? 180.0f : 0.0f)));
         MODEL.get().renderSwivel(poseStack, consumer, light, overlay);
         poseStack.translate(0.0f, PITCH_PIVOT, 0.0f);
         poseStack.mulPose(Axis.XP.rotationDegrees(pitch * mirror));

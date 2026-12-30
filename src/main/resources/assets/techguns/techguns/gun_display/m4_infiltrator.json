@@ -1,0 +1,36 @@
+{
+  "parts": [
+    {}
+  ],
+  "recoil": {
+    "first_person": {
+      "animation": "recoil_generic",
+      "move": 3.2,
+      "turn": 4.0
+    },
+    "third_person": {
+      "animation": "recoil_generic",
+      "turn": 5.0
+    }
+  },
+  "reload": {
+    "first_person": {
+      "animation": "reload_generic",
+      "move": 32.0,
+      "turn": 40.0
+    },
+    "third_person": {
+      "animation": "reload_generic",
+      "turn": 40.0
+    }
+  },
+  "scope": {
+    "effect": "sniper_scope",
+    "recoil": {
+      "animation": "recoil_scope",
+      "move": 0.05,
+      "turn": 1.0
+    }
+  },
+  "texture": "techguns:textures/guns/m4_uq_texture.png"
+}

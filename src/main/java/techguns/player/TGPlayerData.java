@@ -53,6 +53,12 @@ public class TGPlayerData {
     private final Set<Toggle> enabled = EnumSet.noneOf(Toggle.class);
     /** Jetpack boost key held (transient, both sides). */
     private boolean jetpackBoost;
+    /** Techguns night vision on: bonus from worn gear and the toggle (transient; server, synced to the client and trackers). */
+    private boolean nightVisionActive;
+    /** Active camouflage hides the player (transient; server, synced to the client and trackers). */
+    private boolean camouflaged;
+    /** Game time until which an attack keeps the active camouflage off (transient, server). */
+    private long camouflageBrokenUntil;
 
     public TGPlayerData() {
         for (Toggle toggle : Toggle.values()) {
@@ -90,5 +96,29 @@ public class TGPlayerData {
 
     public void setJetpackBoost(boolean boost) {
         this.jetpackBoost = boost;
+    }
+
+    public boolean nightVisionActive() {
+        return nightVisionActive;
+    }
+
+    public void setNightVisionActive(boolean active) {
+        this.nightVisionActive = active;
+    }
+
+    public boolean camouflaged() {
+        return camouflaged;
+    }
+
+    public void setCamouflaged(boolean camouflaged) {
+        this.camouflaged = camouflaged;
+    }
+
+    public long camouflageBrokenUntil() {
+        return camouflageBrokenUntil;
+    }
+
+    public void setCamouflageBrokenUntil(long gameTime) {
+        this.camouflageBrokenUntil = gameTime;
     }
 }

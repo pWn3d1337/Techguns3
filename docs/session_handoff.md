@@ -1,12 +1,147 @@
-# Session handoff (2026-10-27)
+# Session handoff (2026-11-29)
 
 State of the AI-assisted porting session, so it can continue on another PC (same `F:` mapping).
 Read this together with [CLAUDE.md](../CLAUDE.md), [Techguns3_design.md](../Techguns3_design.md) (plan, decisions) and
 [port_status.md](port_status.md) (what is done, per batch, with notes on what was not ported).
 
-## Where we are
+## Where we are: gun motion into model and animation files
 
-- Branch: `phase9` (base `master`, local only, never pushed). Phases 5 (PR pWn3d1337/Techguns3#6), 6 (PR pWn3d1337/Techguns3#7), 7 (PR pWn3d1337/Techguns3#8) and 8 (PR pWn3d1337/Techguns3#9) are merged into `master`.
+- Branch `gun-anim-geckolib` was fast-forward merged into `master` on 2026-11-08 (no PR; the branch still exists
+  locally). Continue on `master` or a new branch from it. Plan, decisions and a dated Progress entry per step:
+  [gun_animation_plan.md](gun_animation_plan.md). Read its Progress section first.
+- Commits of the gun animation work (one per step, the user says "commit and continue" after each):
+
+  | Step | Commit |
+  |---|---|
+  | Plan | `a369ac5` |
+  | Sampler (GeckoLib keyframes sampled from the gun timers), pistol muzzle bone | `619250b` |
+  | Pistol recoil/reload/aim from animation files, `common.animation.json`, display files | `e05c0fb` |
+  | Pistol hold positions from the item model `display` block | `47e31e0` |
+  | 90 degree guns: turn baked into all geo files (`tools/geo_turn.py`) | `2ad2450` |
+  | `/tgdebug convertgun` seeds, revolver data-driven, normal/brightness and JOML fixes | `6b87b31` |
+  | Charge pull-back as display file `charge` motion, biogun data-driven, `/tgdebug pose charge` | `00a0cae` |
+  | Molang queries (`GunQueries`: `q.tg_fire/reload/charge/zoom/ammo/ammo_count/time`), renderer passes its animation input on every in-hand draw | `61a9a74` |
+  | Sound, particle and instruction keyframes (`GunAnimationEvents`), `/tgdebug animevents` | `02a4da0` |
+  | Phase 4: guns without part motion driven by their model files | `dba6ad8` |
+  | Phase 5: part motion in keyframes (SCAR, AUG, combat shotgun, minigun, blaster shotgun, Grim Reaper, M4 Infiltrator, TFG, LMG, mining tools, grappling hook) | `d78a6e1` .. `af666ad` |
+  | Phase 6: second render pass for translucent/cutout bones, rocket visibility, flamethrower `idle_fx`, grenade launcher OBJ meshes at mesh bones | `88989aa` .. `8eff3e2` |
+  | Phase 7: static part scales and markers baked, effects/scope/parts in the display JSON, JSON out of datagen | `af4cdba`, `015c4ed`, `fdf6202` |
+  | Docs, author decision to keep the Java models | `bb0207d`, `0e17da6` |
+  | Blockbench gun template (`tools/gun_template/`, based on the M4) | `0df1cc9` |
+  | Per-bone textures (`bone_textures`), split part geo files merged | `347858d` |
+  | Guns without renderer code (`RenderGunBase.dataDriven`, `GeoGunModel.dataOnly`, namespaced geo ids for addons) | `1959cfe` |
+  | OBJ meshes at mesh bones from the display file (`meshes`) | `d528376` |
+  | Data file check at resource reload (`GunDisplayCheck`, log lines `Gun data check:`) | `e4b3e06` |
+  | Screen effects as files (`techguns/screen_effect/<name>.json`, `ScreenEffects`) | `3975b99` |
+
+- All 44 guns are data-driven: geo, animation, item model (`display` block) and `techguns/gun_display/<gun>.json`
+  (motion strengths, texture, parts, bone textures, meshes, effects, scope); muzzle flashes, charge effects and scope
+  overlays are `techguns/screen_effect/<name>.json` files. The gun JSON is hand-maintained in `src/main/resources`
+  since `fdf6202`; datagen no longer writes it. A `GunItem` with no setup in `TGItemRendererSetup` is drawn from its
+  data files alone. After F3+T the log ends with `Gun data check: 44 guns, 44 display files, 18 screen effects, 0
+  problem(s)`.
+- 2026-11-09 on `master` (`320b6e6`): `runData` leaves the generated files unchanged, build OK, all 378 GameTests
+  pass. Local `master` is 32 commits ahead of `origin/master` (not pushed).
+- 2026-11-09: **first-person arms** (plan doc Progress entry of that date): `hand_right` / `hand_left` bones in all 44
+  geo files and the template, `FirstPersonArms`, client config `firstPersonArms`, `tools/hand_bones.py`, new
+  `/tgdebug handpreview`, `mainarm`, `reloadres`, `shot`, `shotseq`. Hand positions are drafts for the author to polish.
+  Tuning loop without a client restart: `hand_bones.py --set ...`, `./gradlew processResources`, `/tgdebug reloadres`,
+  then `/tgdebug shotseq 40 <guns>` and a contact sheet of `run/screenshots/<gun>.png` (crop 860..2560 x 380..1080).
+- 2026-11-11: the author wants the hand positions adjusted on most guns. The dev client now uses a wide-arm skin
+  (`techguns_dev` `DevSkin`, `-Pdev_skin=...`); the first tuning pass was done with slim arms (`Dev` = slim Efe).
+- 2026-11-12: hands retuned lower with `tools/hand_retune.py` and the wide skin (plan doc Progress entry), committed
+  with the arms as `5a764a2`.
+- 2026-11-19: **all 44 guns' hands set by hand in Blockbench** by the author (M4, AK-47, both revolvers and pistol in
+  `5a764a2`, the other 39 in `fac0f67`), each export tidied with `tools/geo_tidy.py`. Not yet checked gun by gun in
+  game; the dev client was started for that. A few hands were left at the draft: bolt action, flamethrower and
+  sawed-off `hand_right`. Also fixed: the bolt action scope's end boxes show the lens outside (Techguns 2 mirrored it
+  inside). **How a gun is exported, the helper script and the Blockbench pitfalls: [tools/blockbench/README.md](../tools/blockbench/README.md).**
+  The Blockbench projects are in `art/<gun>.bbmodel` (all 44 plus the user's own), which is **untracked**: copy `art/`
+  to the other PC by hand, or open the geo files directly (`tgOpen`), which works just as well. `/tgdebug eyepos`
+  (`FirstPersonArms.eyeReport`) prints the in-game camera in the held gun's model space for a matching Blockbench
+  camera.
+- 2026-11-19: storage blocks for lead, tin, titanium and uranium, their raw-ore blocks and a uranium ingot, made in
+  a side session (`d4c0964`, `TGStorageBlockTests`, `tools/storage_block_textures.py`, port_status entry). Build OK;
+  its GameTests ran in that session.
+- 2026-11-22: **Blockbench MCP** connected: Blockbench 5.2.2 with the jasonjgardner MCP plugin (`mcp.js`, 1.10.1),
+  user-scope MCP server `blockbench` at `http://localhost:3000/bb-mcp` (Blockbench must be running with the plugin).
+  `gun_hands.js` is loaded through `risky_eval` (comments stripped); its helpers (`tgOpen`, `tgExport`,
+  `tgAlignHands`) are lost on a Blockbench restart and must be loaded again.
+- 2026-11-22: hand bones can follow moving parts: markers are captured during GeckoLib's recursive draw, so a
+  `hand_*` bone parented to an animated bone moves with it. Combat shotgun `hand_left` parented to `pump`
+  (`0596dac`; `pump` carries the keyframes, `pump_body` is its child). **Not yet checked in game.** Other guns with
+  moving grip parts can get the same treatment.
+- 2026-11-22: turret guns fired out of their stock: `TurretRenderer` yaw fixed to the Techguns 2 one (`1bd6b6e`,
+  checked in game). Turrets keep friendly fire (author decision): one in another's line of fire gets killed.
+- 2026-11-22, committed 2026-11-29 (build and all 385 GameTests pass):
+  - `GunItem.fireFromNpc` sends the fire FX and `TGNetwork.sendGunFired` (recoil, muzzle flash) for NPCs and turrets,
+    so watchers see them in third person. Not seen in game yet (the flash is 2-3 ticks; MCP screenshots repeat
+    frames), check by eye.
+  - `GenericProjectileRenderer.hidden`: advanced/gauss rounds also hidden for their first 2.5 blocks (Techguns 2
+    `RenderAdvancedBulletProjectile`); `GenericProjectile.speed()` getter. No visible change with the current guns.
+  - port_status entry "Turret and NPC fire fixes" describes both.
+- 2026-11-28: **night vision device look** (`NightVisionShader`, `shaders/post/night_vision.json`, client config
+  `nightVisionEffect` = `VANILLA` / `ANIMATED` / `STATIC`, 2026-11-29): green post-processing pass while Techguns night
+  vision is on, with the Techguns 2 toggle sounds and the goggle flip synced to other players. Committed; build
+  and all 385 GameTests pass. Modes, third person and goggle flip checked in game; open: sounds by ear, goggles on a
+  second player, the option in the config screen. MCP screenshots do show the pass, but the first one after a change
+  can be stale: use `/tgdebug shot` with a delay or take a second one.
+- Test world `TestworldFlat` (saved when the client closes normally): turrets at x 0,2,4,6,8, y -60, z -50 (M4,
+  minigun, rocket launcher, lasergun, AK-47), a hanging M4 turret at 12,-57,-50, `techguns_dev:creative_power` at
+  -1,-60,-50, a zombie with resistance near -6,-60,-50; player in creative with Resistance 255.
+- Local `master` is 40 commits ahead of `origin/master`, not pushed. The `full_tech` branch (titanium dust and other
+  ore work, 27 commits not on `master`) is separate and unmerged.
+- MCP token: on 2026-11-09 `run/config/mcpfabric.config.json` again held a token other than the MCP server's (this PC);
+  synced from `~/.claude.json` with a Python script (`ConvertFrom-Json` fails on that file: duplicate keys differing in
+  case), never printed. Write the client TOML config with Python, not PowerShell `Set-Content -Encoding utf8` (BOM: the
+  config is recreated with defaults).
+
+### Next steps (gun animation)
+
+0. Check NPC and turret muzzle flashes and the combat shotgun pump hand in game.
+1. Check the hands in game gun by gun (`runClient`, `/give @s techguns:<gun>`, `/tgdebug handpreview`,
+   `/tgdebug pose reload 0.5`, `/tgdebug mainarm` for the mirrored left hand); fix any in Blockbench as in
+   [tools/blockbench/README.md](../tools/blockbench/README.md). Then a full `build runData runGameTestServer` and push.
+
+1. Author decision (2026-11-06): **keep** the Java gun models, the fallback code path and the conversion tools
+   (`/tgdebug geo`, `exportgeo`, `convertgun`, `GunConversion`, `TGGeoExporter`, `GunAnimation`) for now. Don't
+   delete them unless the author asks.
+2. Open: whether Blockbench's Display tab previews the item model `display` values exactly (GeckoLib plugin, animated
+   item format).
+3. Candidates for the next step (none chosen): a full `build runData runGameTestServer` run and push of `master`;
+   projectile and beam looks as data files; sounds in data; ammo-to-projectile mapping; arm pose / NPC offsets in the
+   display file; guns defined entirely by data (stats too). The data-only checks of `GunDisplayCheck` are untested
+   with a real data-only gun (none ships).
+
+### Checking a gun against the code path
+
+1. `runClient`, hold the gun. `/tgdebug pose <fire|reload|zoom|charge> <progress>` freezes the timers,
+   `/tgdebug geo` switches to the Java fallback (code path). MCP screenshots are saved under
+   `C:\Users\<user>\.claude\projects\F--Techguns3Work-Techguns3\<session>\tool-results\`; diff the gun area with
+   Pillow (threshold 8). Ground pixels next to the gun differ between shots; the gun pixels should be identical.
+   Third person only by eye (the arm sways between frames). `/tgdebug pose off` afterwards.
+2. Source asset changes need a client restart (it loads the processed resources).
+3. Known difference not caused by this work: the Java model lights mirrored boxes' end faces from the inside (darker
+   when aiming); the geo files light them from the outside.
+
+### Gun animation notes
+
+- MCP token: on 2026-11-05 `run/config/mcpfabric.config.json` held a different token than the MCP server config
+  (`unauthorized`); it was set to the server's token (read from `~/.claude.json`, never printed) and the client restarted.
+
+- The test world is not saved when the client is killed (MCP supervised control, which can save and quit, is off), so
+  inventory changes are lost: put the gun into a hotbar slot with `item replace entity Dev hotbar.<n> with
+  techguns:<gun>` after each join (slot 7 holds the guided missile launcher on disk). Ammo:
+  `techguns:<gun>[techguns:gun_ammo={loaded:0}]`.
+- The first screenshots after switching slots show the equip animation (gun missing or the old one); take another.
+- Windows PowerShell 5.1: `git commit -F -` with a here-string does not work; write the message to a scratchpad file
+  and use `git commit -F <file>`.
+- Space conventions (file/GeckoLib frames, root pivot = hand origin, aim offset formula) are in the plan doc's Progress
+  entries and the `RenderGunBase#export*` javadocs.
+
+## Earlier phases
+
+- Phases 5 (PR pWn3d1337/Techguns3#6), 6 (PR pWn3d1337/Techguns3#7), 7 (PR pWn3d1337/Techguns3#8), 8 (PR pWn3d1337/Techguns3#9) and 9 (PR pWn3d1337/Techguns3#10) are merged into `master`.
 - Progress (one commit per batch):
 
   | Batch | Content | Commit |
@@ -54,9 +189,9 @@ Read this together with [CLAUDE.md](../CLAUDE.md), [Techguns3_design.md](../Tech
   | 9i | Decorative mod blocks in structures (Factory Blocks, Chisel Reborn, Laboratory Blocks), Rechiseled groups | `d0741a9` |
   | 9j | Connected textures through Fusion (the 19 Techguns 2 CTM textures) | `ecac8ff` |
 
-- All 353 GameTests pass (`alienBugBitesItsTarget` is flaky: it waits for the bug's AI) (the alien bug climb test was made deterministic in 7a); each batch was checked in game via MCP where visual (7a: counted in fresh default worlds on the dedicated server; `run/world_ore_test_7a` / `_7a2` are throwaway worlds).
+- At the end of phase 9 all 353 GameTests passed (now 378) (`alienBugBitesItsTarget` is flaky: it waits for the bug's AI) (the alien bug climb test was made deterministic in 7a); each batch was checked in game via MCP where visual (7a: counted in fresh default worlds on the dedicated server; `run/world_ore_test_7a` / `_7a2` are throwaway worlds).
 
-## Next steps
+## Other open work (besides the gun animation branch)
 
 1. Phase 9 is merged into `master` (PR #10, after two code review passes). Left: 9f balancing and the release, both the author's: create the CurseForge and Modrinth projects, put their ids into `gradle.properties`, add the `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` secrets and run the Release workflow (see README). Phase 9 batch plan in the design doc. Phase 8 batch plan in the design doc.
 2. Book content: the manual is the 1.12 text with ids remapped. Outdated topics (TG inventory tab buttons, RF) are for the author to rewrite in `src/legacy/book/techguns_manual` (Patchouli format; `runData` regenerates both books).
@@ -120,7 +255,8 @@ Read this together with [CLAUDE.md](../CLAUDE.md), [Techguns3_design.md](../Tech
 
 - Java 21: `export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot"` (Git Bash). Installed on both PCs; on the second PC the user/machine `JAVA_HOME` points to it.
 - Build + tests: `./gradlew build runGameTestServer -Puse_mcpfabric=false`; data: `./gradlew runData`.
-- Dev client runs windowed at 2560x1080 (`--width/--height` in `build.gradle`, `fullscreen:false` in the git-ignored `run/options.txt`) so it doesn't cover the screen.
+- Dev client runs windowed at 2560x1080 (`--width/--height` in `build.gradle`, `fullscreen:false` in the git-ignored `run/options.txt`) so it doesn't cover the screen. Per PC: `client_width` / `client_height` in the user's `~/.gradle/gradle.properties` (this PC: 1280x720).
+- MCP screenshots: the first one after an item swap can be stale; send any chat command (e.g. `/tgdebug geo`) before the screenshot. `scratchpad/shotdiff.py`-style diffs should ignore the chat band and the hunger bar (it shakes).
 - Dev client: `./gradlew runClient` in the background; ready when the log shows "Sound engine started", world joined
   when `run/logs/latest.log` shows "Dev joined". Join with MCP `join_world` `sp:TestworldFlat`.
 - MCP on a new PC: Node.js 20+, then `claude mcp add mcpfabric --scope user -e MCPFABRIC_URL=http://127.0.0.1:25599 -e MCPFABRIC_TOKEN=<token> -- node F:/Techguns3Work/tools/mcpfabric/mcp-server/dist/index.js` (server already built on F:). The token must match `run/config/mcpfabric.config.json` (git-ignored); `enableUiControl` is on there for `get_ui`/`click_widget`. The MCP `container_transfer take` cannot take from machine (`SlotItemHandler`) slots; use GameTests for that.
@@ -146,3 +282,13 @@ there (or just keep following them):
   `gamerule doDaylightCycle false`, `time set noon` before firing tests.
 - **Reference source priority**: Fabric only for gun mechanics/effects; 1.12 for armor, gear, machines and everything
   else.
+- **No `git add -A`**: stage only the batch's files (`git add -u` plus named new files); the user's own assets live
+  untracked in the tree (`art/`, `temp/`, `geo/entity/`, `geo/item/ice_shard_rifle.geo.json`,
+  `textures/entity/t34_tank.png`, `textures/guns/ice_shard_rifle.png`, `textures/item/copper_ladder.png`).
+- **Java home**: `jdk-21.0.12.101-hotspot`; `JAVA_HOME` set to it (old shells may still see 17).
+- **MCP setup**: token synced with `run/config/mcpfabric.config.json`, `enableUiControl` on; `container_transfer take`
+  cannot take from machine slots.
+- **Techguns 2 runtime dump**: the 1.12 workspace runs; dump 1.12 data via a temporary client tool instead of parsing
+  Java.
+- **`/place` masks worldgen shape bugs**: placing in a live level reshapes neighbours; check natural generation on a
+  fresh server world.

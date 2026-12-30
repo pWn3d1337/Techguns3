@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "b": {
+      "item": "techguns:carbon_barrel"
+    },
+    "c": {
+      "item": "techguns:circuit_board_elite"
+    },
+    "l": {
+      "tag": "c:plates/lead"
+    },
+    "t": {
+      "tag": "c:plates/titanium"
+    }
+  },
+  "pattern": [
+    "tct",
+    "lbl",
+    "tct"
+  ],
+  "result": {
+    "count": 1,
+    "id": "techguns:shielded_titanium_barrel"
+  }
+}

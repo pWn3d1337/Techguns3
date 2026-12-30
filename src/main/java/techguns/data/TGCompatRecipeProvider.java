@@ -17,7 +17,8 @@ import techguns.Techguns;
  * Tier 2 compat (design doc §5.4): recipes for other mods' machines, written as their JSON with a
  * {@code neoforge:mod_loaded} condition, so no code or dependency is needed. Only what those mods lack: ore processing,
  * steel, bronze and their own plates already work through the {@code c:} tags. Added are the Techguns plates their
- * presses don't make and the obsidian steel alloy (Techguns: Blast Furnace, steel + obsidian). Formats copied from the
+ * presses don't make, the obsidian steel alloy (Techguns: Blast Furnace, steel + obsidian) and furnace recipes for
+ * Oritech's raw uranium. Formats copied from the
  * recipes in Create 6.0.10, Mekanism 10.7.19, Immersive Engineering 12.4.2, Modern Industrialization 2.5.11 and
  * Oritech 1.2.13; {@code -Pcompat_mods=true} runs the GameTests with those mods to check every recipe loads.
  */
@@ -124,6 +125,18 @@ public class TGCompatRecipeProvider implements DataProvider {
         foundry.add("results", array(id("techguns:obsidian_steel_ingot", 1)));
         foundry.addProperty("time", 80);
         save("oritech", "foundry/obsidian_steel_ingot", foundry, loaded("oritech"));
+
+        // Oritech unpacks every c:storage_blocks/raw_uranium into its own raw uranium, ours too, and has no furnace recipe for it
+        for (String type : new String[] {"smelting", "blasting"}) {
+            JsonObject cooking = recipe("minecraft:" + type);
+            cooking.addProperty("category", "misc");
+            cooking.addProperty("cookingtime", type.equals("smelting") ? 200 : 100);
+            cooking.addProperty("experience", 1.0f);
+            cooking.addProperty("group", "uranium_ingot");
+            cooking.add("ingredient", item("oritech:raw_uranium"));
+            cooking.add("result", id("techguns:uranium_ingot", 1));
+            save("oritech", type + "/uranium_ingot", cooking, loaded("oritech"));
+        }
     }
 
     private void save(String mod, String name, JsonObject recipe, JsonObject... conditions) {

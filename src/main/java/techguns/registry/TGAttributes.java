@@ -64,9 +64,13 @@ public final class TGAttributes {
     /** Radiation resistance (used by the radiation system). */
     public static final Holder<Attribute> RADIATION_RESISTANCE = bonus("radiation_resistance", 1024.0);
 
+    /** At 1 or more (a full nanosuit), the player is invisible while sneaking, see {@code ActiveCamouflage}. */
+    public static final Holder<Attribute> ACTIVE_CAMOUFLAGE = bonus("active_camouflage", 1024.0);
+
     private static final List<Holder<Attribute>> PLAYER_BONUSES = List.of(SPEED_BONUS, WATER_SPEED_BONUS, JUMP_BONUS,
             FALL_DAMAGE_REDUCTION, FALL_FREE_HEIGHT, MINING_SPEED_BONUS, WATER_MINING_SPEED_BONUS, GUN_ACCURACY, COOLING_SYSTEM,
-            OXYGEN_GEAR, STEP_ASSIST, NIGHT_VISION, FLY_SPEED_BONUS, RADIATION_RESISTANCE);
+            OXYGEN_GEAR, STEP_ASSIST, NIGHT_VISION, FLY_SPEED_BONUS, RADIATION_RESISTANCE,
+            ACTIVE_CAMOUFLAGE);
 
     private static Holder<Attribute> bonus(String name, double max) {
         return ATTRIBUTES.register(name,

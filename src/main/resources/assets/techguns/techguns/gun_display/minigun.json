@@ -1,0 +1,37 @@
+{
+  "muzzle_flash": {
+    "effect": "minigun",
+    "first_person_offset": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "scale": 0.8
+  },
+  "parts": [
+    {}
+  ],
+  "recoil": {
+    "first_person": {
+      "animation": "recoil_generic",
+      "move": 1.3333333,
+      "turn": 3.0
+    },
+    "third_person": {
+      "animation": "recoil_generic",
+      "turn": 5.0
+    }
+  },
+  "reload": {
+    "first_person": {
+      "animation": "reload_generic",
+      "move": 26.666666,
+      "turn": 40.0
+    },
+    "third_person": {
+      "animation": "reload_generic",
+      "turn": 40.0
+    }
+  },
+  "texture": "techguns:textures/guns/minigun.png"
+}

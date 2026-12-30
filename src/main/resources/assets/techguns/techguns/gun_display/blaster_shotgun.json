@@ -1,0 +1,34 @@
+{
+  "muzzle_flash": {
+    "effect": "laser",
+    "scale": 0.75
+  },
+  "parts": [
+    {
+      "render_type": "cutout"
+    }
+  ],
+  "recoil": {
+    "first_person": {
+      "animation": "recoil_generic",
+      "move": 3.2,
+      "turn": 4.0
+    },
+    "third_person": {
+      "animation": "recoil_generic",
+      "turn": 5.0
+    }
+  },
+  "reload": {
+    "first_person": {
+      "animation": "reload_generic",
+      "move": 32.0,
+      "turn": 40.0
+    },
+    "third_person": {
+      "animation": "reload_generic",
+      "turn": 40.0
+    }
+  },
+  "texture": "techguns:textures/guns/lasergunnew.png"
+}

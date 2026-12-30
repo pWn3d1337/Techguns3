@@ -1,0 +1,9 @@
+{
+  "display": {
+    "translate": "camo.techguns.mk2_darkgrey"
+  },
+  "item": "techguns:heavy_shield",
+  "name": "mk2_darkgrey",
+  "order": 3,
+  "texture": "techguns:textures/armors/heavy_shield_mk2_darkgrey.png"
+}

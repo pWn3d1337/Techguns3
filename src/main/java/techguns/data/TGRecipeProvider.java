@@ -77,6 +77,9 @@ public class TGRecipeProvider extends RecipeProvider {
                 TGItems.LEAD_INGOT.get(), 0.8f, "lead_ingot");
         blastingOnly(output, List.of(TGItems.RAW_TITANIUM.get(), TGBlocks.TITANIUM_ORE.get(), TGBlocks.DEEPSLATE_TITANIUM_ORE.get()),
                 TGItems.TITANIUM_INGOT.get(), 1.5f, 200, "titanium_ingot");
+        // new in Techguns 3: the uranium ingot (the Chem Lab turns it into yellowcake)
+        smeltingAndBlasting(output, List.of(TGItems.RAW_URANIUM.get(), TGBlocks.URANIUM_ORE.get(), TGBlocks.DEEPSLATE_URANIUM_ORE.get()),
+                TGItems.URANIUM_INGOT.get(), 1.0f, "uranium_ingot");
         smeltingAndBlasting(output, List.of(TGItems.RAW_RUBBER.get()), TGItems.RUBBER_BAR.get(), 0.5f, "rubber_bar");
         smeltingAndBlasting(output, List.of(TGItems.RAW_PLASTIC.get()), TGItems.PLASTIC_SHEET.get(), 0.5f, "plastic_sheet");
 
@@ -347,6 +350,16 @@ public class TGRecipeProvider extends RecipeProvider {
         Item wing = TGSlotItems.GLIDER_WING.get();
         TagKey<Item> ironPlate = TGTags.Items.plate("iron");
 
+        // ammo box (not in Techguns 2): a chest with an iron bottom and nugget rivets
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TGItems.AMMO_BOX.get())
+                .pattern("nnn").pattern("ncn").pattern("iii")
+                .define('n', Tags.Items.NUGGETS_IRON).define('c', Tags.Items.CHESTS_WOODEN).define('i', Tags.Items.INGOTS_IRON)
+                .unlockedBy("has_chest", has(Tags.Items.CHESTS_WOODEN)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TGItems.AMMO_BOX_LARGE.get())
+                .pattern("iii").pattern("ibi").pattern("ppp")
+                .define('i', Tags.Items.INGOTS_IRON).define('b', TGItems.AMMO_BOX.get()).define('p', ironPlate)
+                .unlockedBy(getHasName(TGItems.AMMO_BOX.get()), has(TGItems.AMMO_BOX.get())).save(output);
+
         // glider
         slotShaped(output, backpack, cloth, "glider_backpack", Map.of('h', cloth, 's', Tags.Items.INGOTS_IRON), "hhh", "shs", "hhh");
         slotShaped(output, wing, cloth, "glider_wing", Map.of('h', cloth, 's', Tags.Items.INGOTS_IRON), "sss", "hhh", "hhh");
@@ -590,9 +603,9 @@ public class TGRecipeProvider extends RecipeProvider {
                 new ItemStack(TGAmmo.COMPRESSED_AIR_TANK.get()), true, 5);
         chemLab(output, "nether_charge", sized(Items.NETHERRACK, 1), sized(Items.SOUL_SAND, 1), null, fluid(lava, 1000),
                 new ItemStack(TGAmmo.NETHER_CHARGE.get(), 4), true, 20);
-        chemLab(output, "yellowcake", new SizedIngredient(Ingredient.fromValues(java.util.stream.Stream.of(
-                        new Ingredient.TagValue(TGTags.Items.ore("uranium")), new Ingredient.TagValue(TGTags.Items.rawMaterial("uranium")))), 1),
-                null, null, net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(acid, 250), new ItemStack(TGItems.YELLOWCAKE.get(), 3), false, 20);
+        // Techguns 2 used uranium ore; here the uranium ingot
+        chemLab(output, "yellowcake", new SizedIngredient(Ingredient.of(TGTags.Items.ingot("uranium")), 1), null, null,
+                net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(acid, 250), new ItemStack(TGItems.YELLOWCAKE.get(), 3), false, 20);
         chemLab(output, "nuclear_power_cell", sized(TGItems.ENRICHED_URANIUM.get(), 1), null, sized(TGAmmo.NUCLEAR_POWER_CELL_EMPTY.get(), 1),
                 fluid(water, 1000), new ItemStack(TGAmmo.NUCLEAR_POWER_CELL.get()), true, 40);
         chemLab(output, "slime_ball", sized(Items.GREEN_DYE, 1), sized(TGItems.RAW_RUBBER.get(), 1), null,
@@ -829,6 +842,8 @@ public class TGRecipeProvider extends RecipeProvider {
         camoChange(output, "ladder", TGBlocks.LADDERS);
         camoChange(output, "lamp", TGBlocks.LAMPS);
         camoChange(output, "lantern", TGBlocks.LANTERNS);
+        // not in Techguns 2; makes the nether door (no other survival source) and the hangar doors from the metal door
+        camoChange(output, "door_3x3", TGBlocks.DOORS_3X3);
     }
 
     private static void camoChange(RecipeOutput output, String name, List<? extends DeferredBlock<? extends Block>> blocks) {
@@ -1140,11 +1155,8 @@ public class TGRecipeProvider extends RecipeProvider {
         shield(output, TGArmors.RIOT_SHIELD.get(), TGTags.Items.ingot("steel"), "igi", "isi", "igi");
         shield(output, TGArmors.BALLISTIC_SHIELD.get(), TGTags.Items.plate("obsidian_steel"), "igi", "isi", "iii");
         shield(output, TGArmors.ADVANCED_SHIELD.get(), TGTags.Items.plate("carbon"), "igi", "isi", "iii");
-        // not in Techguns 2: a ballistic shield plated with steel
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TGArmors.HEAVY_SHIELD.get())
-                .pattern("pgp").pattern("psp").pattern("ppp")
-                .define('p', TGTags.Items.plate("steel")).define('g', Tags.Items.GLASS_PANES).define('s', TGArmors.BALLISTIC_SHIELD.get())
-                .unlockedBy("has_ballistic_shield", has(TGArmors.BALLISTIC_SHIELD.get())).save(output, TGIds.id("heavy_shield"));
+        // not in Techguns 2: the advanced shield's recipe with netherite plates
+        shield(output, TGArmors.HEAVY_SHIELD.get(), TGTags.Items.plate("netherite"), "igi", "isi", "iii");
     }
 
     private static void shield(RecipeOutput output, Item shield, TagKey<Item> material, String... pattern) {
@@ -1170,6 +1182,26 @@ public class TGRecipeProvider extends RecipeProvider {
         nuggetsAndIngot(output, Items.COPPER_INGOT, TGItems.COPPER_NUGGET.get(), TGTags.Items.nugget("copper"), "copper");
         nuggetsAndIngot(output, TGItems.LEAD_INGOT.get(), TGItems.LEAD_NUGGET.get(), TGTags.Items.nugget("lead"), "lead");
         nuggetsAndIngot(output, TGItems.STEEL_INGOT.get(), TGItems.STEEL_NUGGET.get(), TGTags.Items.nugget("steel"), "steel");
+        // storage blocks: vanilla nineBlockStorageRecipes with the common tags as the 3x3 input
+        nineBlockStorage(output, TGItems.TIN_INGOT.get(), TGTags.Items.ingot("tin"), TGBlocks.TIN_BLOCK.get());
+        nineBlockStorage(output, TGItems.RAW_TIN.get(), TGTags.Items.rawMaterial("tin"), TGBlocks.RAW_TIN_BLOCK.get());
+        nineBlockStorage(output, TGItems.LEAD_INGOT.get(), TGTags.Items.ingot("lead"), TGBlocks.LEAD_BLOCK.get());
+        nineBlockStorage(output, TGItems.RAW_LEAD.get(), TGTags.Items.rawMaterial("lead"), TGBlocks.RAW_LEAD_BLOCK.get());
+        nineBlockStorage(output, TGItems.TITANIUM_INGOT.get(), TGTags.Items.ingot("titanium"), TGBlocks.TITANIUM_BLOCK.get());
+        nineBlockStorage(output, TGItems.RAW_TITANIUM.get(), TGTags.Items.rawMaterial("titanium"), TGBlocks.RAW_TITANIUM_BLOCK.get());
+        nineBlockStorage(output, TGItems.URANIUM_INGOT.get(), TGTags.Items.ingot("uranium"), TGBlocks.URANIUM_BLOCK.get());
+        nineBlockStorage(output, TGItems.RAW_URANIUM.get(), TGTags.Items.rawMaterial("uranium"), TGBlocks.RAW_URANIUM_BLOCK.get());
+    }
+
+    /**
+     * Vanilla {@code nineBlockStorageRecipes}: 3x3 {@code itemTag} into the block (id {@code techguns:<block>}) and the block
+     * back into 9 items (id {@code techguns:<item>_from_<block>}).
+     */
+    private static void nineBlockStorage(RecipeOutput output, ItemLike item, TagKey<Item> itemTag, ItemLike block) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, block).pattern("###").pattern("###").pattern("###")
+                .define('#', itemTag).unlockedBy(getHasName(item), has(itemTag)).save(output, TGIds.id(getItemName(block)));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, item, 9).requires(block)
+                .unlockedBy(getHasName(block), has(block)).save(output, TGIds.id(getItemName(item) + "_from_" + getItemName(block)));
     }
 
     private void buildMaterialRecipes(RecipeOutput output) {
@@ -1186,6 +1218,15 @@ public class TGRecipeProvider extends RecipeProvider {
                 .pattern(" w ").pattern("wlw").pattern(" w ")
                 .define('w', ItemTags.WOOL).define('l', Items.LEATHER)
                 .unlockedBy("has_leather", has(Items.LEATHER)).save(output, TGIds.id("heavy_cloth"));
+        // Techguns 2: shapeless heavy cloth + rubber bar + lead plate for 3
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, TGItems.PROTECTIVE_FIBER.get(), 3)
+                .requires(TGItems.HEAVY_CLOTH.get()).requires(TGItems.RUBBER_BAR.get()).requires(TGTags.Items.plate("lead"))
+                .unlockedBy("has_rubber_bar", has(TGItems.RUBBER_BAR.get())).save(output, TGIds.id("protective_fiber"));
+        // Techguns 2 has both diagonals; shaped recipes also match mirrored, so one covers both
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TGItems.QUARTZ_ROD.get())
+                .pattern("q  ").pattern(" q ").pattern("  q")
+                .define('q', Tags.Items.GEMS_QUARTZ)
+                .unlockedBy("has_quartz", has(Tags.Items.GEMS_QUARTZ)).save(output, TGIds.id("quartz_rod"));
     }
 
     private void buildComponentRecipes(RecipeOutput output) {
@@ -1220,6 +1261,11 @@ public class TGRecipeProvider extends RecipeProvider {
                 .define('p', carbonPlate).define('i', obsidianSteel).define('m', TGItems.MECHANICAL_PARTS_CARBON.get())
                 .unlockedBy("has_mechanical_parts_carbon", has(TGItems.MECHANICAL_PARTS_CARBON.get()))
                 .save(output, TGIds.id("carbon_receiver"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TGItems.TITANIUM_RECEIVER.get())
+                .pattern("ttt").pattern(" rc").pattern("  t")
+                .define('t', TGTags.Items.plate("titanium")).define('r', TGItems.CARBON_RECEIVER.get())
+                .define('c', TGItems.CIRCUIT_BOARD_ELITE.get())
+                .unlockedBy("has_carbon_receiver", has(TGItems.CARBON_RECEIVER.get())).save(output, TGIds.id("titanium_receiver"));
 
         // Barrels
         barrel(output, TGItems.STONE_BARREL.get(), Ingredient.of(Items.STONE), has(Items.STONE));
@@ -1231,6 +1277,16 @@ public class TGRecipeProvider extends RecipeProvider {
                 .pattern("fff").pattern("ggl").pattern("fff")
                 .define('f', Items.GOLD_INGOT).define('g', Tags.Items.GLASS_BLOCKS).define('l', TGItems.LASER_FOCUS.get())
                 .unlockedBy("has_laser_focus", has(TGItems.LASER_FOCUS.get())).save(output, TGIds.id("laser_barrel"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TGItems.GAUSS_BARREL.get())
+                .pattern("pww").pattern("bbc").pattern("pww")
+                .define('p', TGTags.Items.plate("titanium")).define('w', TGItems.GOLD_WIRE.get())
+                .define('b', TGItems.CARBON_BARREL.get()).define('c', TGItems.CIRCUIT_BOARD_ELITE.get())
+                .unlockedBy("has_carbon_barrel", has(TGItems.CARBON_BARREL.get())).save(output, TGIds.id("gauss_barrel"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TGItems.SHIELDED_TITANIUM_BARREL.get())
+                .pattern("tct").pattern("lbl").pattern("tct")
+                .define('t', TGTags.Items.plate("titanium")).define('c', TGItems.CIRCUIT_BOARD_ELITE.get())
+                .define('l', TGTags.Items.plate("lead")).define('b', TGItems.CARBON_BARREL.get())
+                .unlockedBy("has_carbon_barrel", has(TGItems.CARBON_BARREL.get())).save(output, TGIds.id("shielded_titanium_barrel"));
 
         // Stocks
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TGItems.WOOD_STOCK.get())
@@ -1272,6 +1328,11 @@ public class TGRecipeProvider extends RecipeProvider {
                 .pattern("nnn").pattern("gpg").pattern("nnn")
                 .define('p', Items.PISTON).define('g', Tags.Items.GLASS_BLOCKS).define('n', Items.IRON_INGOT)
                 .unlockedBy("has_piston", has(Items.PISTON)).save(output, TGIds.id("pump_mechanism"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TGItems.PLASMA_GENERATOR.get())
+                .pattern("lcl").pattern("eae").pattern("lcl")
+                .define('l', TGTags.Items.plate("lead")).define('c', TGItems.COIL.get())
+                .define('e', TGItems.ENRICHED_URANIUM.get()).define('a', TGItems.ANTIGRAV_CORE.get())
+                .unlockedBy("has_antigrav_core", has(TGItems.ANTIGRAV_CORE.get())).save(output, TGIds.id("plasma_generator"));
     }
 
     private void buildAmmoRecipes(RecipeOutput output) {

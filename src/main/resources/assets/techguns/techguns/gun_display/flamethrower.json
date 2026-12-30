@@ -1,0 +1,36 @@
+{
+  "idle_effect": {
+    "effect": "flamethrower_flame",
+    "scale": 0.225
+  },
+  "muzzle_flash": {
+    "effect": "flamethrower_flash",
+    "scale": 0.45
+  },
+  "parts": [
+    {}
+  ],
+  "recoil": {
+    "first_person": {
+      "animation": "recoil_sway",
+      "move": 0.8,
+      "turn": 2.5
+    },
+    "third_person": {
+      "animation": "recoil_generic",
+      "turn": 5.0
+    }
+  },
+  "reload": {
+    "first_person": {
+      "animation": "reload_generic",
+      "move": 32.0,
+      "turn": 40.0
+    },
+    "third_person": {
+      "animation": "reload_generic",
+      "turn": 40.0
+    }
+  },
+  "texture": "techguns:textures/guns/flamethrower.png"
+}

@@ -1,0 +1,9 @@
+{
+  "display": {
+    "translate": "camo.techguns.paladin"
+  },
+  "item": "techguns:heavy_shield",
+  "name": "paladin",
+  "order": 1,
+  "texture": "techguns:textures/armors/heavy_shield_paladin.png"
+}

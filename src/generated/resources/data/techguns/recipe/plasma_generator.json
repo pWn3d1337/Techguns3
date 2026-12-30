@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "techguns:antigrav_core"
+    },
+    "c": {
+      "item": "techguns:coil"
+    },
+    "e": {
+      "item": "techguns:enriched_uranium"
+    },
+    "l": {
+      "tag": "c:plates/lead"
+    }
+  },
+  "pattern": [
+    "lcl",
+    "eae",
+    "lcl"
+  ],
+  "result": {
+    "count": 1,
+    "id": "techguns:plasma_generator"
+  }
+}

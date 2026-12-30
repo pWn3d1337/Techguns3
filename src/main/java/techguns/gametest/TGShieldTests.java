@@ -64,11 +64,11 @@ public class TGShieldTests {
 
     @GameTest(template = ARENA)
     public static void heavyShieldBlocksEnergy(GameTestHelper helper) {
-        // energy: 70% blocked -> 6 of 20, minus threshold 2 -> 4
+        // energy: 82% blocked -> 7.2 of 40, minus threshold 3.5 -> 3.7
         float energy = through(helper, new ItemStack(TGArmors.HEAVY_SHIELD.get()),
-                TGDamage.energy(helper.getLevel(), null, null, DeathType.DEFAULT), 20.0f);
+                TGDamage.energy(helper.getLevel(), null, null, DeathType.DEFAULT), 40.0f);
 
-        helper.assertTrue(Math.abs(energy - 4.0f) < 1.0e-4, "4 of 20 energy damage should get through, got " + energy);
+        helper.assertTrue(Math.abs(energy - 3.7f) < 1.0e-4, "3.7 of 40 energy damage should get through, got " + energy);
         helper.succeed();
     }
 

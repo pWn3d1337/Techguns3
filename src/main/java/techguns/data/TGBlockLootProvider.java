@@ -59,6 +59,7 @@ public class TGBlockLootProvider extends BlockLootSubProvider {
         add(TGBlocks.DEEPSLATE_TITANIUM_ORE.get(), block -> createOreDrop(block, TGItems.RAW_TITANIUM.get()));
         add(TGBlocks.URANIUM_ORE.get(), block -> createOreDrop(block, TGItems.RAW_URANIUM.get()));
         add(TGBlocks.DEEPSLATE_URANIUM_ORE.get(), block -> createOreDrop(block, TGItems.RAW_URANIUM.get()));
+        TGBlocks.storageBlocks().forEach(block -> dropSelf(block.get()));
 
         // Phase 5a2: shaped decorative blocks
         TGBlocks.LAMPS.forEach(block -> dropSelf(block.get()));

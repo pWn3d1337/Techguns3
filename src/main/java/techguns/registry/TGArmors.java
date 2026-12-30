@@ -304,17 +304,17 @@ public final class TGArmors {
     private static final Holder<ArmorMaterial> T4_NANO = material(T4_NANO_STATS, 0, SoundEvents.ARMOR_EQUIP_CHAIN);
 
     public static final DeferredItem<TGPoweredArmorItem> T4_NANO_HELMET = powered(T4_NANO, ArmorItem.Type.HELMET, T4_NANO_STATS, "t4_nano_suit",
-            PowerType.RF, 10, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f)
+            PowerType.RF, 10, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f).activeCamouflage(0.25f, 0.0f)
                     .radiationResistance(0.6f).repairMats(() -> TGItems.CARBON_PLATE.get(), () -> TGItems.CARBON_FIBERS.get()).knockbackResistance(0.175f));
     public static final DeferredItem<TGPoweredArmorItem> T4_NANO_CHESTPLATE = powered(T4_NANO, ArmorItem.Type.CHESTPLATE, T4_NANO_STATS, "t4_nano_suit",
-            PowerType.RF, 8000, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f)
+            PowerType.RF, 8000, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f).activeCamouflage(0.25f, 0.0f)
                     .battery(() -> TGAmmo.ENERGY_CELL.get(), () -> TGAmmo.ENERGY_CELL_EMPTY.get())
                     .radiationResistance(0.6f).repairMats(() -> TGItems.CARBON_PLATE.get(), () -> TGItems.CARBON_FIBERS.get()).knockbackResistance(0.325f));
     public static final DeferredItem<TGPoweredArmorItem> T4_NANO_LEGGINGS = powered(T4_NANO, ArmorItem.Type.LEGGINGS, T4_NANO_STATS, "t4_nano_suit",
-            PowerType.RF, 10, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f)
+            PowerType.RF, 10, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f).activeCamouflage(0.25f, 0.0f)
                     .radiationResistance(0.6f).repairMats(() -> TGItems.CARBON_PLATE.get(), () -> TGItems.CARBON_FIBERS.get()).knockbackResistance(0.225f));
     public static final DeferredItem<TGPoweredArmorItem> T4_NANO_BOOTS = powered(T4_NANO, ArmorItem.Type.BOOTS, T4_NANO_STATS, "t4_nano_suit",
-            PowerType.RF, 10, item -> item.speed(0.22f, 0.35f, 0.0f, 0.0f).mining(0.1f, 0.0f).fallProtection(0.6f, 6.0f, 0.0f, 0.0f)
+            PowerType.RF, 10, item -> item.speed(0.22f, 0.35f, 0.0f, 0.0f).mining(0.1f, 0.0f).activeCamouflage(0.25f, 0.0f).fallProtection(0.6f, 6.0f, 0.0f, 0.0f)
                     .stepAssist(1.0f, 0.0f)
                     .radiationResistance(0.6f).repairMats(() -> TGItems.CARBON_PLATE.get(), () -> TGItems.CARBON_FIBERS.get()).knockbackResistance(0.175f));
 
@@ -331,11 +331,11 @@ public final class TGArmors {
     public static final DeferredItem<TGShieldItem> RIOT_SHIELD = shield("riot_shield", 1200, ShieldStats.RIOT_SHIELD, TGTags.Items.ingot("steel"));
     public static final DeferredItem<TGShieldItem> BALLISTIC_SHIELD = shield("ballistic_shield", 2400, ShieldStats.BALLISTIC_SHIELD,
             TGTags.Items.plate("obsidian_steel"));
-    /** Not in Techguns 2 (model only); stats and recipe are new, see ShieldStats.HEAVY_SHIELD. */
-    public static final DeferredItem<TGShieldItem> HEAVY_SHIELD = shield("heavy_shield", 2800, ShieldStats.HEAVY_SHIELD,
-            TGTags.Items.plate("steel"));
     public static final DeferredItem<TGShieldItem> ADVANCED_SHIELD = shield("advanced_shield", 3200, ShieldStats.ADVANCED_SHIELD,
             TGTags.Items.plate("carbon"));
+    /** Not in Techguns 2 (model only); stats and recipe are new, see ShieldStats.HEAVY_SHIELD. */
+    public static final DeferredItem<TGShieldItem> HEAVY_SHIELD = shield("heavy_shield", 3600, ShieldStats.HEAVY_SHIELD,
+            TGTags.Items.plate("netherite"));
 
     public static List<DeferredItem<TGShieldItem>> shields() {
         return Collections.unmodifiableList(SHIELDS);

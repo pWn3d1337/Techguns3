@@ -60,6 +60,26 @@ public class TGMachineTests3 {
         });
     }
 
+    /** Techguns 2 yellowcake recipe with the uranium ingot instead of the ore: raw uranium no longer works. */
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    public static void chemLabMakesYellowcakeFromUraniumIngots(GameTestHelper helper) {
+        ChemLabBlockEntity lab = chemLab(helper);
+        IItemHandlerModifiable inv = lab.getInventory();
+        lab.getInputTank().fill(new FluidStack(TGFluids.ACID.get(), 1000), IFluidHandler.FluidAction.EXECUTE);
+        inv.setStackInSlot(ChemLabBlockEntity.SLOT_INPUT1, new ItemStack(TGItems.RAW_URANIUM.get()));
+
+        helper.runAfterDelay(OPERATION_TICKS, () -> {
+            helper.assertTrue(inv.getStackInSlot(ChemLabBlockEntity.SLOT_OUTPUT).isEmpty(), "Raw uranium makes no yellowcake");
+            inv.setStackInSlot(ChemLabBlockEntity.SLOT_INPUT1, new ItemStack(TGItems.URANIUM_INGOT.get()));
+            helper.runAfterDelay(OPERATION_TICKS, () -> {
+                ItemStack result = inv.getStackInSlot(ChemLabBlockEntity.SLOT_OUTPUT);
+                helper.assertTrue(result.is(TGItems.YELLOWCAKE.get()) && result.getCount() == 3, "A uranium ingot makes 3 yellowcake, got " + result);
+                helper.assertTrue(lab.getInputTank().getFluidAmount() == 750, "The job takes 250 mB acid, left " + lab.getInputTank().getFluidAmount());
+                helper.succeed();
+            });
+        });
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 200)
     public static void chemLabMakesAcidIntoOutputTank(GameTestHelper helper) {
         ChemLabBlockEntity lab = chemLab(helper);

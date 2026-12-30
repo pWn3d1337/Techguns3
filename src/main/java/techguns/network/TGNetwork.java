@@ -35,7 +35,7 @@ import techguns.stats.StatOverrides;
  */
 public final class TGNetwork {
     /** Bump when payloads change incompatibly. */
-    public static final String PROTOCOL_VERSION = "2";
+    public static final String PROTOCOL_VERSION = "3";
 
     private TGNetwork() {
     }
@@ -56,6 +56,10 @@ public final class TGNetwork {
         registrar.playToServer(PlayerPayloads.OpenExtraSlots.TYPE, PlayerPayloads.OpenExtraSlots.STREAM_CODEC, TGNetwork::handleOpenExtraSlots);
         registrar.playToClient(PlayerPayloads.JetpackBoostState.TYPE, PlayerPayloads.JetpackBoostState.STREAM_CODEC,
                 TGNetwork::handleJetpackBoostState);
+        registrar.playToClient(PlayerPayloads.NightVisionState.TYPE, PlayerPayloads.NightVisionState.STREAM_CODEC,
+                TGNetwork::handleNightVisionState);
+        registrar.playToClient(PlayerPayloads.CamouflageState.TYPE, PlayerPayloads.CamouflageState.STREAM_CODEC,
+                TGNetwork::handleCamouflageState);
         registrar.playToClient(PlayerPayloads.SyncPlayerData.TYPE, PlayerPayloads.SyncPlayerData.STREAM_CODEC, TGNetwork::handleSyncPlayerData);
         registrar.playToClient(PlayerPayloads.SyncExtraSlots.TYPE, PlayerPayloads.SyncExtraSlots.STREAM_CODEC, TGNetwork::handleSyncExtraSlots);
         registrar.playToClient(PlayerPayloads.SyncRadiation.TYPE, PlayerPayloads.SyncRadiation.STREAM_CODEC, TGNetwork::handleSyncRadiation);
@@ -213,7 +217,46 @@ public final class TGNetwork {
     }
 
     private static void handleSetToggle(PlayerPayloads.SetToggle payload, IPayloadContext context) {
-        TGPlayerData.of(context.player()).set(payload.toggle(), payload.enabled());
+        Player player = context.player();
+        TGPlayerData data = TGPlayerData.of(player);
+        boolean was = data.get(payload.toggle());
+        data.set(payload.toggle(), payload.enabled());
+        if (payload.toggle() == TGPlayerData.Toggle.NIGHT_VISION && was != payload.enabled()) {
+            techguns.slot.ExtraSlotEvents.nightVisionToggled(player, payload.enabled());
+        }
+    }
+
+    /** Sends a player's night vision state to them and everybody tracking them. */
+    public static void sendNightVisionState(Player player, boolean active) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new PlayerPayloads.NightVisionState(player.getId(), active));
+    }
+
+    /** Sends a tracked player's night vision state to a player who starts tracking them. */
+    public static void sendNightVisionStateTo(Player tracked, ServerPlayer receiver) {
+        PacketDistributor.sendToPlayer(receiver, new PlayerPayloads.NightVisionState(tracked.getId(),
+                TGPlayerData.of(tracked).nightVisionActive()));
+    }
+
+    private static void handleNightVisionState(PlayerPayloads.NightVisionState payload, IPayloadContext context) {
+        if (clientEntity(context, payload.entityId()) instanceof Player player) {
+            TGPlayerData.of(player).setNightVisionActive(payload.active());
+        }
+    }
+
+    /** Sends a player's active camouflage state to them and everybody tracking them. */
+    public static void sendCamouflageState(Player player, boolean active) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new PlayerPayloads.CamouflageState(player.getId(), active));
+    }
+
+    /** Sends a tracked player's active camouflage state to a player who starts tracking them. */
+    public static void sendCamouflageStateTo(Player tracked, ServerPlayer receiver) {
+        PacketDistributor.sendToPlayer(receiver, new PlayerPayloads.CamouflageState(tracked.getId(), TGPlayerData.of(tracked).camouflaged()));
+    }
+
+    private static void handleCamouflageState(PlayerPayloads.CamouflageState payload, IPayloadContext context) {
+        if (clientEntity(context, payload.entityId()) instanceof Player player) {
+            TGPlayerData.of(player).setCamouflaged(payload.active());
+        }
     }
 
     private static void handleJetpackBoost(PlayerPayloads.JetpackBoost payload, IPayloadContext context) {

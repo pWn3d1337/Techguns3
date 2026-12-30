@@ -1,0 +1,46 @@
+{
+  "charge": {
+    "first_person": {
+      "animation": "charge_generic",
+      "move": 8.0
+    },
+    "third_person": {
+      "animation": "charge_generic"
+    }
+  },
+  "charge_effect": {
+    "effect": "magic_rifle_charge",
+    "scale": 2.5,
+    "third_person_scale": 3.0
+  },
+  "muzzle_flash": {
+    "effect": "gun",
+    "scale": 1.1
+  },
+  "parts": [
+    {}
+  ],
+  "recoil": {
+    "first_person": {
+      "animation": "recoil_generic",
+      "move": 6.4,
+      "turn": 25.0
+    },
+    "third_person": {
+      "animation": "recoil_generic",
+      "turn": 5.0
+    }
+  },
+  "reload": {
+    "first_person": {
+      "animation": "reload_breech",
+      "move": -4.8,
+      "turn": 55.0
+    },
+    "third_person": {
+      "animation": "reload_breech",
+      "turn": 55.0
+    }
+  },
+  "texture": "techguns:textures/guns/magic_rifle.png"
+}

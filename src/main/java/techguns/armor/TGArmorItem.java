@@ -57,7 +57,7 @@ public class TGArmorItem extends ArmorItem implements RepairMaterial.Repairable 
     /** Bonuses shown as percentages in the tooltip. */
     private static final List<Holder<Attribute>> PERCENT_BONUSES = List.of(TGAttributes.SPEED_BONUS, TGAttributes.WATER_SPEED_BONUS,
             TGAttributes.MINING_SPEED_BONUS, TGAttributes.WATER_MINING_SPEED_BONUS, TGAttributes.FALL_DAMAGE_REDUCTION,
-            TGAttributes.GUN_ACCURACY, Attributes.KNOCKBACK_RESISTANCE);
+            TGAttributes.GUN_ACCURACY, TGAttributes.ACTIVE_CAMOUFLAGE, Attributes.KNOCKBACK_RESISTANCE);
 
     private final TGArmorStats stats;
     /** Bonus attribute -> value of this piece (Techguns 2 armor bonuses), in insertion order for the tooltip. */
@@ -327,8 +327,7 @@ public class TGArmorItem extends ArmorItem implements RepairMaterial.Repairable 
         }
         activeBonuses(stack).forEach((attribute, value) -> builder.add(attribute,
                 modifier(attribute.unwrapKey().map(key -> key.location().getPath()).orElse("bonus"), value), slot));
-        // the vanilla lines would show the category differences; the tooltip lists the real values instead
-        return builder.build().withTooltip(false);
+        return builder.build();
     }
 
     private AttributeModifier modifier(String name, double value) {
@@ -390,6 +389,9 @@ public class TGArmorItem extends ArmorItem implements RepairMaterial.Repairable 
             tooltip.add(Component.translatable("tooltip.techguns.armor.toughness", FORMAT.format(toughness())).withStyle(ChatFormatting.GRAY));
         }
         activeBonuses(stack).forEach((attribute, value) -> tooltip.add(bonusLine(attribute, value)));
+        if (bonus(TGAttributes.ACTIVE_CAMOUFLAGE) > 0.0) {
+            tooltip.add(Component.translatable("tooltip.techguns.armor.active_camouflage").withStyle(ChatFormatting.GRAY));
+        }
     }
 
     /** Armor values as a row of category icons (see {@code ClientArmorTooltip}). */

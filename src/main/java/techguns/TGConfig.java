@@ -172,6 +172,15 @@ public final class TGConfig {
 
     static {
         COMMON.pop();
+        COMMON.push("armor");
+    }
+
+    public static final ModConfigSpec.DoubleValue ACTIVE_CAMOUFLAGE_BREAK_SECONDS = COMMON
+            .comment("Seconds the active camouflage of a full nanosuit stays off after its wearer attacks or shoots.")
+            .defineInRange("activeCamouflageBreakSeconds", 3.0, 0.0, 60.0);
+
+    static {
+        COMMON.pop();
     }
 
     static final ModConfigSpec COMMON_SPEC = COMMON.build();
@@ -201,6 +210,15 @@ public final class TGConfig {
             .comment("Shows the button of the Techguns inventory tab on the inventory screen when Curios is installed too. The tab's "
                     + "gear slots show the same items as the Curios slots. Without Curios the button is always shown.")
             .define("inventoryTabWithCurios", true);
+    public static final ModConfigSpec.BooleanValue FIRST_PERSON_ARMS = CLIENT
+            .comment("Draws the player's arm holding the gun in first person, and the second arm on two-handed guns. The gun "
+                    + "models place the hands (hand_right and hand_left bones).")
+            .define("firstPersonArms", true);
+    public static final ModConfigSpec.EnumValue<NightVisionEffect> NIGHT_VISION_EFFECT = CLIENT
+            .comment("Look of the night vision of Techguns gear (goggles, tactical mask). VANILLA: only the brightening, like a night "
+                    + "vision potion. ANIMATED: green device image with moving grain and flicker. STATIC: the same image without "
+                    + "movement or flicker. Night vision potions always look like vanilla.")
+            .defineEnum("nightVisionEffect", NightVisionEffect.ANIMATED);
 
     static final ModConfigSpec CLIENT_SPEC = CLIENT.build();
 

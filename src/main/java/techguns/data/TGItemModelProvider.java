@@ -54,8 +54,8 @@ public class TGItemModelProvider extends ItemModelProvider {
             withExistingParent(path, mcLoc("item/shield")).override().predicate(mcLoc("blocking"), 1.0f).model(blocking).end();
         });
 
+        // guns: hand-maintained item models in src/main (display transforms place the geo model, Blockbench's Display tab)
         // drawn by code (TGItemRenderer); no display transforms, the renderer positions the model itself
-        TGGuns.guns().forEach(this::codeRendered);
         TGAmmo.modelAmmo().forEach(this::codeRendered);
         codeRendered(TGGuns.STIELGRANATE);
         codeRendered(TGGuns.FRAG_GRENADE);
@@ -107,6 +107,7 @@ public class TGItemModelProvider extends ItemModelProvider {
 
     // MIGRATION(26.x): becomes an item model definition with a special model renderer (1.21.4+).
     private void codeRendered(DeferredItem<? extends Item> item) {
-        getBuilder(item.getId().getPath()).parent(new ModelFile.UncheckedModelFile("builtin/entity")).guiLight(net.minecraft.client.renderer.block.model.BlockModel.GuiLight.FRONT);
+        getBuilder(item.getId().getPath()).parent(new ModelFile.UncheckedModelFile("builtin/entity"))
+                .guiLight(net.minecraft.client.renderer.block.model.BlockModel.GuiLight.FRONT);
     }
 }

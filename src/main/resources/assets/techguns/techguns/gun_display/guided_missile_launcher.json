@@ -1,0 +1,32 @@
+{
+  "muzzle_flash": {
+    "effect": "gun",
+    "scale": 0.87
+  },
+  "parts": [
+    {}
+  ],
+  "recoil": {
+    "first_person": {
+      "animation": "recoil_generic",
+      "move": 4.8,
+      "turn": 5.0
+    },
+    "third_person": {
+      "animation": "recoil_generic",
+      "turn": 5.0
+    }
+  },
+  "reload": {
+    "first_person": {
+      "animation": "reload_generic",
+      "move": 32.0,
+      "turn": 40.0
+    },
+    "third_person": {
+      "animation": "reload_generic",
+      "turn": 40.0
+    }
+  },
+  "texture": "techguns:textures/guns/guidedmissilelauncher.png"
+}

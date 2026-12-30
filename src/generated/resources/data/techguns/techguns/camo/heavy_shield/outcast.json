@@ -1,0 +1,9 @@
+{
+  "display": {
+    "translate": "camo.techguns.outcast"
+  },
+  "item": "techguns:heavy_shield",
+  "name": "outcast",
+  "order": 2,
+  "texture": "techguns:textures/armors/heavy_shield_outcast.png"
+}

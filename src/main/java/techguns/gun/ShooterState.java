@@ -11,6 +11,9 @@ import techguns.registry.TGAttachments;
 public final class ShooterState {
     private final int[] fireDelay = new int[2];
     private final int[] loopSoundDelay = new int[2];
+    /** Melee tools: ticks until the next swing plays its sound / shows its motion to other players. */
+    private int swingSoundDelay;
+    private int swingMotionDelay;
 
     public static ShooterState of(Player player) {
         return player.getData(TGAttachments.SHOOTER_STATE);
@@ -32,8 +35,32 @@ public final class ShooterState {
         loopSoundDelay[hand.ordinal()] = ticks;
     }
 
+    /** True (and starts the delay) when a tool swing may play its sound (Techguns 2 {@code swingSoundDelay}). */
+    public boolean startSwingSound(int delay) {
+        if (swingSoundDelay > 0) {
+            return false;
+        }
+        swingSoundDelay = delay;
+        return true;
+    }
+
+    /** True (and starts the delay) when a tool swing may start its motion for watching players. */
+    public boolean startSwingMotion(int delay) {
+        if (swingMotionDelay > 0) {
+            return false;
+        }
+        swingMotionDelay = delay;
+        return true;
+    }
+
     /** Called once per player tick on both sides. */
     public void tick() {
+        if (swingSoundDelay > 0) {
+            swingSoundDelay--;
+        }
+        if (swingMotionDelay > 0) {
+            swingMotionDelay--;
+        }
         for (int i = 0; i < 2; i++) {
             if (fireDelay[i] > 0) {
                 fireDelay[i]--;

@@ -35,6 +35,20 @@ public class GenericProjectileRenderer extends RenderLateEntityRenderer<GenericP
         super(context);
     }
 
+    /**
+     * Whether the bullet is still hidden: every bullet until 0.35 into its second tick (Fabric port), advanced and gauss
+     * rounds also until they have flown 2.5 blocks ({@code 2.5 / speed} ticks, Techguns 2
+     * {@code RenderAdvancedBulletProjectile}; on its own that would show fast rounds sooner than the first rule).
+     */
+    static boolean hidden(GenericProjectile entity, float partialTick) {
+        if (!(entity.tickCount >= 2 || (entity.tickCount == 1 && partialTick > 0.35f))) {
+            return true;
+        }
+        GenericProjectile.Kind kind = entity.kind();
+        return (kind == GenericProjectile.Kind.ADVANCED || kind == GenericProjectile.Kind.GAUSS)
+                && entity.tickCount + partialTick <= 2.5f / Math.max(entity.speed(), 0.01f);
+    }
+
     @Override
     public ResourceLocation getTextureLocation(GenericProjectile entity) {
         return switch (entity.kind()) {
@@ -52,8 +66,8 @@ public class GenericProjectileRenderer extends RenderLateEntityRenderer<GenericP
         if (!entity.kind().visible) {
             return;
         }
-        // hide the bullet for its first moments so it does not pop up inside the muzzle
-        if (!(entity.tickCount >= 2 || (entity.tickCount == 1 && partialTick > 0.35f))) {
+        // hide the bullet for its first moments: it starts at the shooter's eyes, not at the muzzle
+        if (hidden(entity, partialTick)) {
             return;
         }
         if (entity.kind() == GenericProjectile.Kind.STONE) {

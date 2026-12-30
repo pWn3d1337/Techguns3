@@ -48,7 +48,8 @@ import techguns.slot.menu.ExtraSlotsMenu;
 /**
  * The Techguns inventory tab (Techguns 2 {@code TGPlayerInventoryGui}): armor, face/back/hand gear (with Curios the same
  * items as its slots) and offhand around the player, food, heal and ammo box slots on the right, the radiation bar
- * with its tooltip, the shield icon with the total armor tooltip and the vanilla inventory's recipe book; opened with a button on the vanilla inventory screen. Texture {@code tg_inventory.png}, the radiation
+ * with its tooltip, the shield icon with the total armor tooltip, the toggle buttons on the left edge (HUD, night vision, safe mode, step assist,
+ * jetpack) and the vanilla inventory's recipe book; opened with a button on the vanilla inventory screen. Texture {@code tg_inventory.png}, the radiation
  * fill strip beside the panel; the empty slot icons are the 1.12 ones (armor and offhand use the vanilla ones).
  */
 // MIGRATION(26.x): AbstractContainerScreen, GuiGraphics drawing and ScreenEvent.Init change with the 1.21.2+ GUI pipeline.
@@ -73,12 +74,16 @@ public class ExtraSlotsScreen extends AbstractContainerScreen<ExtraSlotsMenu> im
     private static final int ARMOR_X = 98;
     private static final int ARMOR_Y = 7;
     private static final int ARMOR_SIZE = 14;
+    /** The toggle buttons: a column left of the panel, overlapping its edge (Techguns 2 positions). */
+    private static final int TOGGLES_X = -8;
+    private static final int TOGGLES_Y = 7;
 
     /** The vanilla inventory's recipe book (same type, so it opens and closes together with the inventory's). */
     private final RecipeBookComponent recipeBookComponent = new RecipeBookComponent();
     private boolean widthTooNarrow;
     private boolean buttonClicked;
     private Button backButton;
+    private final List<ToggleButton> toggleButtons = new ArrayList<>();
 
     public ExtraSlotsScreen(ExtraSlotsMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -112,11 +117,26 @@ public class ExtraSlotsScreen extends AbstractContainerScreen<ExtraSlotsMenu> im
             leftPos = recipeBookComponent.updateScreenPosition(width, imageWidth);
             button.setPosition(leftPos + 104, height / 2 - 22);
             backButton.setPosition(leftPos + 126, height / 2 - 22);
+            updateToggleButtons();
             buttonClicked = true;
         }));
         backButton = addRenderableWidget(new RecipeStyleButton(leftPos + 126, height / 2 - 22, Component.translatable("gui.techguns.inventory"),
                 Component.translatable("gui.techguns.inventory.tooltip"), button -> backToInventory()));
+        toggleButtons.clear();
+        for (ToggleButton.Type type : ToggleButton.Type.values()) {
+            toggleButtons.add(addRenderableWidget(new ToggleButton(0, 0, TEXTURE, type)));
+        }
+        updateToggleButtons();
         addWidget(recipeBookComponent);
+    }
+
+    /** The toggle buttons follow the panel and hide behind an open recipe book, which covers their column. */
+    private void updateToggleButtons() {
+        for (int i = 0; i < toggleButtons.size(); i++) {
+            ToggleButton button = toggleButtons.get(i);
+            button.setPosition(leftPos + TOGGLES_X, topPos + TOGGLES_Y + i * ToggleButton.SIZE);
+            button.visible = !recipeBookComponent.isVisible();
+        }
     }
 
     /**
@@ -163,6 +183,11 @@ public class ExtraSlotsScreen extends AbstractContainerScreen<ExtraSlotsMenu> im
             graphics.renderComponentTooltip(font, radiationTooltip(PlayerRadiation.get(minecraft.player)), mouseX, mouseY);
         } else if (isHovering(ARMOR_X, ARMOR_Y, ARMOR_SIZE, ARMOR_SIZE, mouseX, mouseY)) {
             graphics.renderComponentTooltipFromElements(font, armorTooltip(minecraft.player), mouseX, mouseY, ItemStack.EMPTY);
+        }
+        for (ToggleButton button : toggleButtons) {
+            if (button.visible && button.isHovered()) {
+                graphics.renderTooltip(font, button.tooltip(), mouseX, mouseY);
+            }
         }
     }
 

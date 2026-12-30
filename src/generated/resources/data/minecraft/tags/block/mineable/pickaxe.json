@@ -82,6 +82,14 @@
     "techguns:titanium_ore",
     "techguns:deepslate_titanium_ore",
     "techguns:uranium_ore",
-    "techguns:deepslate_uranium_ore"
+    "techguns:deepslate_uranium_ore",
+    "techguns:tin_block",
+    "techguns:raw_tin_block",
+    "techguns:lead_block",
+    "techguns:raw_lead_block",
+    "techguns:titanium_block",
+    "techguns:raw_titanium_block",
+    "techguns:uranium_block",
+    "techguns:raw_uranium_block"
   ]
 }

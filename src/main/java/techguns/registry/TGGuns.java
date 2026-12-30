@@ -357,17 +357,18 @@ public final class TGGuns {
                     .speed(1.0f).gravity(0.015).damageDrop(10, 25, 5.0f).recoilTicks(12).ai(RANGE_CLOSE, 60, 0, 0).build(),
             GunSounds.of(TGSounds.HANDGUN_FIRE, TGSounds.HANDGUN_RELOAD), STONE_BULLET_PROJECTILES);
 
-    // --- Batch 3f: tools (Techguns 2 values where Fabric differs: tool levels and the sword attack speed) ---
+    // --- Batch 3f: tools (Techguns 2 values where Fabric differs: tool levels, mining heads and the sword attack speed) ---
     public static final DeferredItem<GunItem> CHAINSAW = gun("chainsaw",
             properties -> new MeleeToolItem(properties,
                     GunStats.builder(false, 3, 300, 45, 10.0f, 2, 0.0f).recoilTicks(5).penetration(PENETRATION_MED).ai(RANGE_MELEE, 10, 0, 0).build(),
                     GunSounds.of(TGSounds.CHAINSAW_LOOP, TGSounds.POWERHAMMER_RELOAD).withLoop(TGSounds.CHAINSAW_LOOP_START, 10),
                     CHAINSAW_PROJECTILES, 1.0f, 1, 12.0f, 2.0f, 14.0f,
                     List.of(new MeleeToolItem.MiningHead(TGItems.CHAINSAW_BLADES_STEEL, ChatFormatting.GRAY),
-                            new MeleeToolItem.MiningHead(TGItems.CHAINSAW_BLADES_OBSIDIAN, 1, 1.0, 1.0f, ChatFormatting.DARK_PURPLE),
-                            new MeleeToolItem.MiningHead(TGItems.CHAINSAW_BLADES_CARBON, 2, 2.0, 2.0f, ChatFormatting.DARK_GRAY)),
+                            new MeleeToolItem.MiningHead(TGItems.CHAINSAW_BLADES_OBSIDIAN, 1, 0.0f, 3.0f, ChatFormatting.DARK_PURPLE),
+                            new MeleeToolItem.MiningHead(TGItems.CHAINSAW_BLADES_CARBON, 2, 0.0f, 6.0f, ChatFormatting.DARK_GRAY)),
                     MeleeToolItem.UseAction.SHOOT)
-                    .toolLevel(BlockTags.MINEABLE_WITH_AXE, 3).withHitSound(TGSounds.CHAINSAW_SWING));
+                    .toolLevel(BlockTags.MINEABLE_WITH_AXE, 3)
+                    .withToolSounds(TGSounds.CHAINSAW_LOOP, 5, TGSounds.CHAINSAW_HIT, TGSounds.CHAINSAW_HIT, 0.65f));
 
     public static final DeferredItem<GunItem> MINING_DRILL = gun("mining_drill",
             properties -> new MeleeToolItem(properties,
@@ -375,28 +376,30 @@ public final class TGGuns {
                     GunSounds.of(TGSounds.DRILLER_LOOP, TGSounds.POWERHAMMER_RELOAD).withLoop(TGSounds.DRILLER_SWING, 10),
                     CHAINSAW_PROJECTILES, 1.0f, 1, 12.0f, 2.0f, 14.0f,
                     List.of(new MeleeToolItem.MiningHead(TGItems.MINING_DRILL_HEAD_OBSIDIAN, ChatFormatting.DARK_PURPLE),
-                            new MeleeToolItem.MiningHead(TGItems.MINING_DRILL_HEAD_CARBON, 1, 1.0, 0.5f, ChatFormatting.DARK_GRAY)),
+                            new MeleeToolItem.MiningHead(TGItems.MINING_DRILL_HEAD_CARBON, 1, 0.0f, 2.0f, ChatFormatting.DARK_GRAY)),
                     MeleeToolItem.UseAction.SHOOT)
                     .toolLevel(BlockTags.MINEABLE_WITH_PICKAXE, 3).toolLevel(BlockTags.MINEABLE_WITH_SHOVEL, 3).miningRadius(1)
-                    .meleeDeath(DeathType.GORE, 0.5f).withHitSound(TGSounds.DRILLER_HIT));
+                    .meleeDeath(DeathType.GORE, 0.5f).sneakSilkTouch()
+                    .withToolSounds(TGSounds.DRILLER_SWING, 10, TGSounds.DRILLER_BREAK, TGSounds.DRILLER_HIT, 1.0f));
 
     public static final DeferredItem<GunItem> POWER_HAMMER = gun("power_hammer",
             properties -> new MeleeToolItem(properties,
                     GunStats.builder(false, 4, 300, 45, 3.5f, 3, 0.0f).speed(1.0f).recoilTicks(12).damageDrop(3, 3, 2.5f).ai(RANGE_MELEE, 30, 0, 0).build(),
                     GunSounds.of(TGSounds.POWERHAMMER_FIRE, TGSounds.POWERHAMMER_RELOAD), POWER_HAMMER_PROJECTILES, 20.0f, 5, 6.0f, 2.0f, 12.0f,
                     List.of(new MeleeToolItem.MiningHead(TGItems.POWER_HAMMER_HEAD_STEEL, ChatFormatting.GRAY),
-                            new MeleeToolItem.MiningHead(TGItems.POWER_HAMMER_HEAD_OBSIDIAN, 1, 1.0, 0.5f, ChatFormatting.DARK_PURPLE),
-                            new MeleeToolItem.MiningHead(TGItems.POWER_HAMMER_HEAD_CARBON, 2, 2.0, 1.0f, ChatFormatting.DARK_GRAY)),
+                            new MeleeToolItem.MiningHead(TGItems.POWER_HAMMER_HEAD_OBSIDIAN, 1, 0.5f, 2.0f, ChatFormatting.DARK_PURPLE),
+                            new MeleeToolItem.MiningHead(TGItems.POWER_HAMMER_HEAD_CARBON, 2, 1.0f, 4.0f, ChatFormatting.DARK_GRAY)),
                     MeleeToolItem.UseAction.CHARGE)
                     .toolLevel(BlockTags.MINEABLE_WITH_PICKAXE, 2).toolLevel(BlockTags.MINEABLE_WITH_SHOVEL, 2).meleeKnockback(1.5f)
-                    .withHitSound(TGSounds.POWERHAMMER_IMPACT).withChargeSound(TGSounds.POWERHAMMER_CHARGE));
+                    .withToolSounds(TGSounds.POWERHAMMER_SWING, 5, TGSounds.POWERHAMMER_IMPACT, TGSounds.POWERHAMMER_IMPACT, 1.0f).withChargeSound(TGSounds.POWERHAMMER_CHARGE));
 
     public static final DeferredItem<GunItem> SHISHKEBAP = gun("shishkebap",
             properties -> new MeleeToolItem(properties,
                     GunStats.builder(false, 3, 300, 50, 12.0f, 2, 0.0f).recoilTicks(5).penetration(PENETRATION_MED).build(),
                     GunSounds.of(TGSounds.SHISHKEBAP_SWING, TGSounds.SHISHKEBAP_RELOAD), CHAINSAW_PROJECTILES, 1.0f, 1, 14.0f, 2.0f, 4.0f,
                     List.of(), MeleeToolItem.UseAction.NONE)
-                    .toolLevel(BlockTags.SWORD_EFFICIENT, 3).meleeDeath(DeathType.GORE, 0.25f).meleeIgnites());
+                    .toolLevel(BlockTags.SWORD_EFFICIENT, 3).meleeDeath(DeathType.GORE, 0.25f).meleeIgnites()
+                    .armSwing().withToolSounds(TGSounds.SHISHKEBAP_SWING, 5, null, null, 1.0f));
 
     // Fabric GrapplingHook: the use key shoots the hook at once and holding it keeps pulling
     public static final DeferredItem<GunItem> GRAPPLING_HOOK = gun("grappling_hook",

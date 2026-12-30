@@ -40,12 +40,9 @@ public final class ShieldStats {
     public static final ShieldStats DEFAULT = new ShieldStats(Material.METAL, 0.0, 1.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.25, 0.25);
     public static final ShieldStats RIOT_SHIELD = new ShieldStats(Material.GLASS, 0.0, 1.0, 0.65, 0.60, 0.60, 0.60, 0.60, 0.60, 0.60, 0.40, 0.40);
     public static final ShieldStats BALLISTIC_SHIELD = new ShieldStats(Material.METAL, 1.5, 1.0, 0.8, 0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.60, 0.60);
-    /**
-     * Not in Techguns 2 (it only had the model): heavy steel plating between the ballistic and the advanced shield,
-     * strongest against projectiles and explosions, glass sound replaced by metal.
-     */
-    public static final ShieldStats HEAVY_SHIELD = new ShieldStats(Material.METAL, 2.0, 1.0, 0.85, 0.75, 0.80, 0.70, 0.70, 0.75, 0.70, 0.65, 0.65);
     public static final ShieldStats ADVANCED_SHIELD = new ShieldStats(Material.METAL, 3.0, 1.0, 0.9, 0.80, 0.80, 0.80, 0.80, 0.80, 0.80, 0.75, 0.75);
+    /** Not in Techguns 2 (it only had the model): netherite plating, slightly better than the advanced shield in everything. */
+    public static final ShieldStats HEAVY_SHIELD = new ShieldStats(Material.METAL, 3.5, 1.0, 0.92, 0.82, 0.82, 0.82, 0.82, 0.82, 0.82, 0.78, 0.78);
 
     private final Material material;
     private final double damageThreshold;

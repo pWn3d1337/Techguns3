@@ -1,0 +1,34 @@
+{
+  "muzzle_flash": {
+    "effect": "nuke_beam",
+    "scale": 0.65
+  },
+  "parts": [
+    {
+      "render_type": "cutout"
+    }
+  ],
+  "recoil": {
+    "first_person": {
+      "animation": "recoil_sway",
+      "move": 0.6666666,
+      "turn": 0.75
+    },
+    "third_person": {
+      "animation": "recoil_generic",
+      "turn": 5.0
+    }
+  },
+  "reload": {
+    "first_person": {
+      "animation": "reload_generic",
+      "move": 26.666666,
+      "turn": 40.0
+    },
+    "third_person": {
+      "animation": "reload_generic",
+      "turn": 40.0
+    }
+  },
+  "texture": "techguns:textures/guns/ndr.png"
+}

@@ -51,14 +51,15 @@ public class TGAmmoBagTests {
     }
 
     @GameTest(template = ARENA)
-    public static void magazinesWeighByStackSize(GameTestHelper helper) {
+    public static void magazinesStackTo64AndWeighOneEach(GameTestHelper helper) {
         ItemStack bag = new ItemStack(TGItems.AMMO_BOX.get());
         ItemStack magazines = new ItemStack(TGAmmo.PISTOL_MAGAZINE.get(), 16);
 
         AmmoBagData.insert(bag, magazines);
 
-        // stack size 16: each magazine weighs 4 of the 256
-        helper.assertTrue(AmmoBagData.occupancy(bag) == 64, "16 magazines should occupy 64, was " + AmmoBagData.occupancy(bag));
+        // magazines stack to 64 like all ammo (Techguns 2): each weighs 1 of the 256
+        helper.assertTrue(TGAmmo.PISTOL_MAGAZINE.get().getDefaultMaxStackSize() == 64, "Magazines stack to 64");
+        helper.assertTrue(AmmoBagData.occupancy(bag) == 16, "16 magazines should occupy 16, was " + AmmoBagData.occupancy(bag));
         helper.succeed();
     }
 

@@ -1,0 +1,44 @@
+{
+  "bone_textures": {
+    "rocket": {
+      "ammo_textures": {
+        "default": "techguns:textures/guns/rocket.png",
+        "high_velocity": "techguns:textures/guns/rocket_hv.png",
+        "nuke": "techguns:textures/guns/rocket_nuke.png"
+      },
+      "render_type": "cutout"
+    }
+  },
+  "muzzle_flash": {
+    "effect": "gun",
+    "scale": 0.87
+  },
+  "parts": [
+    {
+      "render_type": "cutout"
+    }
+  ],
+  "recoil": {
+    "first_person": {
+      "animation": "recoil_generic",
+      "move": 4.8,
+      "turn": 5.0
+    },
+    "third_person": {
+      "animation": "recoil_generic",
+      "turn": 5.0
+    }
+  },
+  "reload": {
+    "first_person": {
+      "animation": "reload_generic",
+      "move": 32.0,
+      "turn": 40.0
+    },
+    "third_person": {
+      "animation": "reload_generic",
+      "turn": 40.0
+    }
+  },
+  "texture": "techguns:textures/guns/rocketlauncher.png"
+}

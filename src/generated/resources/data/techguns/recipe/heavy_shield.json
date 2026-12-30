@@ -5,17 +5,17 @@
     "g": {
       "tag": "c:glass_panes"
     },
-    "p": {
-      "tag": "c:plates/steel"
+    "i": {
+      "tag": "c:plates/netherite"
     },
     "s": {
-      "item": "techguns:ballistic_shield"
+      "item": "minecraft:shield"
     }
   },
   "pattern": [
-    "pgp",
-    "psp",
-    "ppp"
+    "igi",
+    "isi",
+    "iii"
   ],
   "result": {
     "count": 1,

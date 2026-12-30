@@ -1,0 +1,9 @@
+{
+  "display": {
+    "translate": "camo.techguns.mk2_white"
+  },
+  "item": "techguns:heavy_shield",
+  "name": "mk2_white",
+  "order": 6,
+  "texture": "techguns:textures/armors/heavy_shield_mk2_white.png"
+}

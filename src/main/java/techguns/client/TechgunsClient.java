@@ -51,6 +51,7 @@ public class TechgunsClient {
         techguns.compat.fusion.FusionTextures.init(modEventBus);
         modEventBus.addListener(TechgunsClient::registerEntityRenderers);
         modEventBus.addListener(TGClientItemExtensions::register);
+        modEventBus.addListener(techguns.client.render.item.GunDisplays::register);
         modEventBus.addListener(TGArmorClientExtensions::register);
         modEventBus.addListener(TGShieldRenderer::register);
         modEventBus.addListener(techguns.client.render.item.GuideBookModel::registerAdditional);
@@ -77,16 +78,29 @@ public class TechgunsClient {
         ClientGunController.init(NeoForge.EVENT_BUS);
         ClientFx.init(modEventBus, NeoForge.EVENT_BUS);
         ChargeEffects.init(NeoForge.EVENT_BUS);
+        techguns.client.render.CamouflageRenderer.init(NeoForge.EVENT_BUS);
         RenderingEntityTracker.init(NeoForge.EVENT_BUS);
         techguns.client.render.item.OffhandHiding.init(NeoForge.EVENT_BUS);
         CamoTextures.init(NeoForge.EVENT_BUS);
         modEventBus.addListener(CamoTextures::registerItemColors);
         SlotGearFx.init(NeoForge.EVENT_BUS);
         MiningPlaneOutline.init(NeoForge.EVENT_BUS);
+        techguns.client.render.NightVisionShader.init(modEventBus, NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(ExtraSlotsScreen::onInventoryScreenInit);
+        NeoForge.EVENT_BUS.addListener(TechgunsClient::hideArmorAttributeLines);
         NeoForge.EVENT_BUS.addListener(TGDebugCommands::register);
         // a server's stat overrides must not stay active in the next world
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> techguns.stats.StatOverrides.clear());
+    }
+
+    /**
+     * No "When on Body" attribute block for Techguns armor: its own tooltip lists the values, and the vanilla lines would
+     * show the category armor as differences. Attributes added by enchantments or other mods are still listed.
+     */
+    private static void hideArmorAttributeLines(net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent event) {
+        if (event.getStack().getItem() instanceof techguns.armor.TGArmorItem armor) {
+            armor.getDefaultAttributeModifiers(event.getStack()).modifiers().forEach(entry -> event.skipId(entry.modifier().id()));
+        }
     }
 
     private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {

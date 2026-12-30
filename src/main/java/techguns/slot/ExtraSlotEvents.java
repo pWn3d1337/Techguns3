@@ -7,6 +7,8 @@ import java.util.WeakHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -25,6 +27,7 @@ import techguns.TGIds;
 import techguns.network.TGNetwork;
 import techguns.player.TGPlayerData;
 import techguns.registry.TGAttributes;
+import techguns.registry.TGSounds;
 
 /**
  * Extra slot upkeep: every tick the worn gear's bonuses become transient attribute modifiers (one id per slot and
@@ -51,15 +54,25 @@ public final class ExtraSlotEvents {
     public static void init(IEventBus gameBus) {
         gameBus.addListener(ExtraSlotEvents::onPlayerTick);
         gameBus.addListener(ExtraSlotEvents::onDrops);
-        gameBus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> ExtraSlots.markChanged(event.getEntity()));
-        gameBus.addListener((PlayerEvent.PlayerRespawnEvent event) -> ExtraSlots.markChanged(event.getEntity()));
+        gameBus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            ExtraSlots.markChanged(event.getEntity());
+            resendNightVision(event.getEntity());
+        });
+        gameBus.addListener((PlayerEvent.PlayerRespawnEvent event) -> {
+            ExtraSlots.markChanged(event.getEntity());
+            resendNightVision(event.getEntity());
+        });
         gameBus.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> {
             ExtraSlots.markChanged(event.getEntity());
             TabSlots.forgetSent(event.getEntity());
+            resendNightVision(event.getEntity());
         });
         gameBus.addListener((PlayerEvent.StartTracking event) -> {
             if (!ExtraSlots.usesCurios() && event.getTarget() instanceof Player tracked && event.getEntity() instanceof ServerPlayer receiver) {
                 TGNetwork.syncExtraSlotsTo(tracked, receiver);
+            }
+            if (event.getTarget() instanceof Player tracked && event.getEntity() instanceof ServerPlayer receiver) {
+                TGNetwork.sendNightVisionStateTo(tracked, receiver);
             }
         });
     }
@@ -111,16 +124,56 @@ public final class ExtraSlotEvents {
     /**
      * Night vision bonus and the toggle on: keep the effect up (Techguns 2 refreshed it to 220 ticks every tick). It is
      * only refreshed before it drops to the 200 ticks where the screen starts to flicker: every refresh sends a packet.
+     * The on/off state goes to the player and everyone tracking them (goggles flipped down, device look).
      */
     private static void nightVision(Player player) {
-        if (!player.level().isClientSide && player.getAttributeValue(TGAttributes.NIGHT_VISION) > 0.0
-                && TGPlayerData.of(player).get(TGPlayerData.Toggle.NIGHT_VISION)) {
+        if (player.level().isClientSide) {
+            return;
+        }
+        TGPlayerData data = TGPlayerData.of(player);
+        boolean active = player.getAttributeValue(TGAttributes.NIGHT_VISION) > 0.0 && data.get(TGPlayerData.Toggle.NIGHT_VISION);
+        if (active != data.nightVisionActive()) {
+            data.setNightVisionActive(active);
+            TGNetwork.sendNightVisionState(player, active);
+        }
+        if (active) {
             MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
             if (current != null && !current.endsWithin(NIGHT_VISION_REFRESH_TICKS)) {
                 return;
             }
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, NIGHT_VISION_TICKS, 0, false, false));
         }
+    }
+
+    /**
+     * Night vision toggled by its key (server): Techguns 2 {@code PacketTGKeybindPress} played the on sound when worn gear
+     * gives night vision, and on switching off removed the effect and played the off sound. Only the gear's own effect
+     * is removed here (hidden, at most the refresh length), not a night vision potion.
+     */
+    public static void nightVisionToggled(Player player, boolean enabled) {
+        if (player.level().isClientSide) {
+            return;
+        }
+        if (enabled) {
+            if (player.getAttributeValue(TGAttributes.NIGHT_VISION) > 0.0) {
+                playNightVisionSound(player, TGSounds.NIGHTVISION_ON.get());
+            }
+            return;
+        }
+        MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
+        if (current != null && !current.isVisible() && !current.isInfiniteDuration() && current.getDuration() <= NIGHT_VISION_TICKS) {
+            player.removeEffect(MobEffects.NIGHT_VISION);
+            playNightVisionSound(player, TGSounds.NIGHTVISION_OFF.get());
+        }
+    }
+
+    private static void playNightVisionSound(Player player, SoundEvent sound) {
+        player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0f, 1.0f);
+    }
+
+    /** A new player entity (login, respawn, dimension change) starts with the state off on the client: send it again. */
+    private static void resendNightVision(Player player) {
+        TGPlayerData.of(player).setNightVisionActive(false);
     }
 
     /** Flying speed from the bonus (creative flight itself is NeoForge's {@code creative_flight} attribute). */

@@ -23,6 +23,10 @@ public interface GunClientEffects {
     default void onFired(LivingEntity shooter, InteractionHand hand, int recoilTicks, int muzzleFlashTicks, float charge) {
     }
 
+    /** A powered melee tool was swung (attacking or mining): its recoil motion, unless one is still running. */
+    default void onToolSwing(LivingEntity shooter, InteractionHand hand, int recoilTicks) {
+    }
+
     /** A reload started. */
     default void onReloadStarted(LivingEntity shooter, InteractionHand hand, int reloadTicks) {
     }

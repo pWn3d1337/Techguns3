@@ -1,0 +1,37 @@
+{
+  "muzzle_flash": {
+    "effect": "rifle",
+    "jitter": {
+      "scale": 0.1,
+      "x": 0.02,
+      "y": 0.05
+    },
+    "scale": 0.5
+  },
+  "parts": [
+    {}
+  ],
+  "recoil": {
+    "first_person": {
+      "animation": "recoil_generic",
+      "move": 1.5999999,
+      "turn": 3.0
+    },
+    "third_person": {
+      "animation": "recoil_generic",
+      "turn": 5.0
+    }
+  },
+  "reload": {
+    "first_person": {
+      "animation": "reload_generic",
+      "move": 26.666666,
+      "turn": 40.0
+    },
+    "third_person": {
+      "animation": "reload_generic",
+      "turn": 40.0
+    }
+  },
+  "texture": "techguns:textures/guns/mac10texture.png"
+}

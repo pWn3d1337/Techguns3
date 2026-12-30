@@ -73,11 +73,11 @@ public class ChainsawProjectile extends GenericProjectile {
         return 0.99;
     }
 
-    /** The type only selects the gun's tooltip/model in Fabric; both behave the same. */
+    /** A charged power hammer hit does its damage once per round used (Techguns 2 {@code PowerHammerProjectile.Factory}). */
     public record Factory(Type type) implements ChargedProjectileFactory<GenericProjectile> {
         @Override
         public GenericProjectile createCharged(ShotParams params, float charge, int ammoConsumed) {
-            return new ChainsawProjectile(params);
+            return new ChainsawProjectile(type == Type.POWER_HAMMER ? params.scaleDamage(ammoConsumed) : params);
         }
 
         @Override
