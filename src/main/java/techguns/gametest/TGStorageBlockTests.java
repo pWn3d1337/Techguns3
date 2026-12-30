@@ -1,20 +1,24 @@
 package techguns.gametest;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
@@ -24,6 +28,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import techguns.TGIds;
 import techguns.Techguns;
 import techguns.radiation.ItemRadiation;
 import techguns.registry.TGBlocks;
@@ -41,6 +46,10 @@ public class TGStorageBlockTests {
 
     /** Storage block -> (item it stores, common tag material). */
     private record Stored(Item item, String material) {
+        /** {@code c:raw_materials/<metal>} or {@code c:ingots/<metal>}. */
+        TagKey<Item> itemTag() {
+            return material.startsWith("raw_") ? TGTags.Items.rawMaterial(material.substring("raw_".length())) : TGTags.Items.ingot(material);
+        }
     }
 
     private static Map<DeferredBlock<Block>, Stored> storage() {
@@ -61,6 +70,14 @@ public class TGStorageBlockTests {
                 .map(recipe -> recipe.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
     }
 
+    /** The result of the Techguns recipe {@code name}, empty if it is missing or doesn't match. */
+    private static ItemStack craftOwn(GameTestHelper helper, String name, CraftingInput input) {
+        ServerLevel level = helper.getLevel();
+        return level.getRecipeManager().byKey(TGIds.id(name))
+                .filter(recipe -> recipe.value() instanceof CraftingRecipe crafting && crafting.matches(input, level))
+                .map(recipe -> ((CraftingRecipe) recipe.value()).assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+    }
+
     @GameTest(template = ARENA)
     public static void everyStorageBlockIsListed(GameTestHelper helper) {
         helper.assertTrue(storage().size() == TGBlocks.storageBlocks().size(),
@@ -71,12 +88,24 @@ public class TGStorageBlockTests {
     @GameTest(template = ARENA)
     public static void nineItemsCraftIntoTheBlockAndBack(GameTestHelper helper) {
         storage().forEach((block, stored) -> {
-            ItemStack packed = craft(helper, CraftingInput.of(3, 3, Collections.nCopies(9, new ItemStack(stored.item()))));
+            String item = BuiltInRegistries.ITEM.getKey(stored.item()).getPath();
+            String blockName = block.getId().getPath();
+            CraftingInput items = CraftingInput.of(3, 3, Collections.nCopies(9, new ItemStack(stored.item())));
+            ItemStack packed = craftOwn(helper, blockName, items);
             helper.assertTrue(packed.is(block.get().asItem()) && packed.getCount() == 1,
                     "9 " + stored.item() + " should craft into " + block.getId() + ", got " + packed);
-            ItemStack unpacked = craft(helper, CraftingInput.of(1, 1, List.of(new ItemStack(block.get()))));
+            CraftingInput blocks = CraftingInput.of(1, 1, List.of(new ItemStack(block.get())));
+            ItemStack unpacked = craftOwn(helper, item + "_from_" + blockName, blocks);
             helper.assertTrue(unpacked.is(stored.item()) && unpacked.getCount() == 9,
                     block.getId() + " should craft back into 9 " + stored.item() + ", got " + unpacked);
+
+            // in the crafting grid a recipe of another mod for the common tags can win (Oritech: raw uranium), with its own item
+            ItemStack gridPacked = craft(helper, items);
+            helper.assertTrue(gridPacked.is(TGTags.Items.storageBlock(stored.material())) && gridPacked.getCount() == 1,
+                    "9 " + stored.item() + " should craft into a c:storage_blocks/" + stored.material() + ", got " + gridPacked);
+            ItemStack gridUnpacked = craft(helper, blocks);
+            helper.assertTrue(gridUnpacked.is(stored.itemTag()) && gridUnpacked.getCount() == 9,
+                    block.getId() + " should craft back into 9 " + stored.itemTag().location() + ", got " + gridUnpacked);
         });
         helper.succeed();
     }
@@ -132,11 +161,16 @@ public class TGStorageBlockTests {
     @GameTest(template = ARENA)
     public static void rawUraniumSmeltsIntoRadioactiveIngots(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        List<Item> rawUranium = new ArrayList<>(List.of(TGItems.RAW_URANIUM.get()));
+        // with -Pcompat_mods=true: what Oritech's recipe turns our raw uranium block into
+        BuiltInRegistries.ITEM.getOptional(TGIds.parse("oritech:raw_uranium")).ifPresent(rawUranium::add);
         for (RecipeType<? extends AbstractCookingRecipe> type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
-            SingleRecipeInput input = new SingleRecipeInput(new ItemStack(TGItems.RAW_URANIUM.get()));
-            ItemStack result = level.getRecipeManager().getRecipeFor(type, input, level)
-                    .map(recipe -> recipe.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
-            helper.assertTrue(result.is(TGItems.URANIUM_INGOT.get()), type + " of raw uranium should give a uranium ingot, got " + result);
+            for (Item raw : rawUranium) {
+                SingleRecipeInput input = new SingleRecipeInput(new ItemStack(raw));
+                ItemStack result = level.getRecipeManager().getRecipeFor(type, input, level)
+                        .map(recipe -> recipe.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+                helper.assertTrue(result.is(TGItems.URANIUM_INGOT.get()), type + " of " + raw + " should give a uranium ingot, got " + result);
+            }
         }
         ItemStack ingot = new ItemStack(TGItems.URANIUM_INGOT.get());
         helper.assertTrue(ingot.is(TGTags.Items.ingot("uranium")), "The uranium ingot should be in c:ingots/uranium");

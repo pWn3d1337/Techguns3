@@ -34,7 +34,7 @@ public class TGCompatRecipeTests {
         var server = helper.getLevel().getServer();
         var files = server.getResourceManager().listResources("recipe/compat", id -> id.getNamespace().equals(Techguns.MODID)
                 && id.getPath().endsWith(".json"));
-        helper.assertTrue(files.size() == 15, "15 compat recipes, got " + files.size());
+        helper.assertTrue(files.size() == 17, "17 compat recipes, got " + files.size());
         for (var file : files.entrySet()) {
             String path = file.getKey().getPath();
             String mod = path.split("/")[2];
