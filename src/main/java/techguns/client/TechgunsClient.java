@@ -78,6 +78,7 @@ public class TechgunsClient {
         ClientGunController.init(NeoForge.EVENT_BUS);
         ClientFx.init(modEventBus, NeoForge.EVENT_BUS);
         ChargeEffects.init(NeoForge.EVENT_BUS);
+        techguns.client.render.CamouflageRenderer.init(NeoForge.EVENT_BUS);
         RenderingEntityTracker.init(NeoForge.EVENT_BUS);
         techguns.client.render.item.OffhandHiding.init(NeoForge.EVENT_BUS);
         CamoTextures.init(NeoForge.EVENT_BUS);

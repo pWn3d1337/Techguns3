@@ -57,7 +57,7 @@ public class TGArmorItem extends ArmorItem implements RepairMaterial.Repairable 
     /** Bonuses shown as percentages in the tooltip. */
     private static final List<Holder<Attribute>> PERCENT_BONUSES = List.of(TGAttributes.SPEED_BONUS, TGAttributes.WATER_SPEED_BONUS,
             TGAttributes.MINING_SPEED_BONUS, TGAttributes.WATER_MINING_SPEED_BONUS, TGAttributes.FALL_DAMAGE_REDUCTION,
-            TGAttributes.GUN_ACCURACY, Attributes.KNOCKBACK_RESISTANCE);
+            TGAttributes.GUN_ACCURACY, TGAttributes.ACTIVE_CAMOUFLAGE, Attributes.KNOCKBACK_RESISTANCE);
 
     private final TGArmorStats stats;
     /** Bonus attribute -> value of this piece (Techguns 2 armor bonuses), in insertion order for the tooltip. */
@@ -388,6 +388,9 @@ public class TGArmorItem extends ArmorItem implements RepairMaterial.Repairable 
         }
         if (toughness() > 0.0f) {
             tooltip.add(Component.translatable("tooltip.techguns.armor.toughness", FORMAT.format(toughness())).withStyle(ChatFormatting.GRAY));
+        }
+        if (bonus(TGAttributes.ACTIVE_CAMOUFLAGE) > 0.0) {
+            tooltip.add(Component.translatable("tooltip.techguns.armor.active_camouflage").withStyle(ChatFormatting.GRAY));
         }
         activeBonuses(stack).forEach((attribute, value) -> tooltip.add(bonusLine(attribute, value)));
     }

@@ -51,7 +51,7 @@ NPCs use the same guns, so an override changes them too. A changed `clip_size` a
 - `toughness`: vanilla armor toughness of this piece.
 - `bonuses`: attribute bonuses of the piece; listed attributes are replaced, `0` removes one, any attribute id
   works. Techguns bonuses: `techguns:speed_bonus`, `water_speed_bonus`, `jump_bonus`, `fall_damage_reduction`,
-  `fall_free_height`, `mining_speed_bonus`, `water_mining_speed_bonus`, `gun_accuracy`, `cooling_system`,
+  `fall_free_height`, `mining_speed_bonus`, `water_mining_speed_bonus`, `gun_accuracy`, `cooling_system`, `active_camouflage`,
   `step_assist`, `night_vision`, `fly_speed_bonus`, `oxygen_gear`, `radiation_resistance`.
 - `unpowered_bonuses`: powered armor only, the bonuses while it has no power.
 

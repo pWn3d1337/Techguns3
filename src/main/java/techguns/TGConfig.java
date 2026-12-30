@@ -172,6 +172,15 @@ public final class TGConfig {
 
     static {
         COMMON.pop();
+        COMMON.push("armor");
+    }
+
+    public static final ModConfigSpec.DoubleValue ACTIVE_CAMOUFLAGE_BREAK_SECONDS = COMMON
+            .comment("Seconds the active camouflage of a full nanosuit stays off after its wearer attacks or shoots.")
+            .defineInRange("activeCamouflageBreakSeconds", 3.0, 0.0, 60.0);
+
+    static {
+        COMMON.pop();
     }
 
     static final ModConfigSpec COMMON_SPEC = COMMON.build();

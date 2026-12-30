@@ -82,6 +82,18 @@ public final class PlayerPayloads {
         }
     }
 
+    /** Server to client: a player's active camouflage went on or off (vanilla's invisible flag alone keeps armor and items visible). */
+    public record CamouflageState(int entityId, boolean active) implements CustomPacketPayload {
+        public static final Type<CamouflageState> TYPE = new Type<>(TGIds.id("camouflage_state"));
+        public static final StreamCodec<ByteBuf, CamouflageState> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT,
+                CamouflageState::entityId, ByteBufCodecs.BOOL, CamouflageState::active, CamouflageState::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record JetpackBoostState(int entityId, boolean active) implements CustomPacketPayload {
         public static final Type<JetpackBoostState> TYPE = new Type<>(TGIds.id("jetpack_boost_state"));
         public static final StreamCodec<ByteBuf, JetpackBoostState> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT,

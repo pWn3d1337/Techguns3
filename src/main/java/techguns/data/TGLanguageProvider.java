@@ -582,6 +582,8 @@ public class TGLanguageProvider extends LanguageProvider {
         add("attribute.name.techguns.radiation_resistance", "Radiation Resistance");
         add("attribute.name.techguns.oxygen_gear", "Oxygen Gear");
         add("attribute.name.techguns.step_assist", "Step Assist");
+        add("attribute.name.techguns.active_camouflage", "Active Camouflage");
+        add("tooltip.techguns.armor.active_camouflage", "Full set: invisible while sneaking");
         add("tooltip.techguns.armor.power", "Power: %s/%s");
         add("tooltip.techguns.armor.power_type", "Power type: %s");
         add("tooltip.techguns.armor.power_type_battery", "Power type: %s (%s)");

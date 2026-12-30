@@ -108,6 +108,10 @@ public class TGPoweredArmorItem extends TGArmorItem {
         return bonus(TGAttributes.COOLING_SYSTEM, value, unpowered);
     }
 
+    public TGPoweredArmorItem activeCamouflage(float value, float unpowered) {
+        return bonus(TGAttributes.ACTIVE_CAMOUFLAGE, value, unpowered);
+    }
+
     /** Item the chestplate uses up when it runs empty, and the item it gives back. */
     public TGPoweredArmorItem battery(Supplier<? extends ItemLike> full, Supplier<? extends ItemLike> empty) {
         this.battery = full;

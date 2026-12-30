@@ -46,6 +46,7 @@ public class Techguns {
         NeoForge.EVENT_BUS.addListener(TGDamageEvents::onKnockback);
         MeleeToolEvents.init(NeoForge.EVENT_BUS);
         ArmorBonusEvents.init(NeoForge.EVENT_BUS);
+        techguns.armor.ActiveCamouflage.init(NeoForge.EVENT_BUS);
         ArmorPowerEvents.init(NeoForge.EVENT_BUS);
         ShieldEvents.init(NeoForge.EVENT_BUS);
         ExtraSlots.init();

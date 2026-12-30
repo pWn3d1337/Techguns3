@@ -6,6 +6,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -20,15 +24,20 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import techguns.TGIds;
 import techguns.Techguns;
+import techguns.TGConfig;
+import techguns.armor.ActiveCamouflage;
 import techguns.armor.ArmorBonusEvents;
 import techguns.armor.ArmorPowerEvents;
 import techguns.armor.TGArmorItem;
 import techguns.armor.TGPoweredArmorItem;
 import techguns.core.damage.TGDamageCategory;
+import techguns.gun.GunData;
+import techguns.player.TGPlayerData;
 import techguns.registry.TGAmmo;
 import techguns.registry.TGArmors;
 import techguns.registry.TGAttributes;
 import techguns.registry.TGComponents;
+import techguns.registry.TGGuns;
 
 /**
  * Techguns armor (Phase 4 batch 4a): per-category armor as attributes, toughness and bonuses, worn-out pieces give
@@ -296,5 +305,79 @@ public class TGArmorTests {
         helper.assertTrue(TGPoweredArmorItem.power(helmet) == 9, "Helmet should lose 1, was " + TGPoweredArmorItem.power(helmet));
         helper.assertTrue(TGPoweredArmorItem.power(steamBoots) == 9, "Boots should lose 1, was " + TGPoweredArmorItem.power(steamBoots));
         helper.succeed();
+    }
+
+    /** Gives the active camouflage bonus of the powered nanosuit pieces (mock players don't tick their equipment). */
+    private static void wearNanosuit(Player player, int pieces) {
+        List<TGPoweredArmorItem> suit = List.of(TGArmors.T4_NANO_HELMET.get(), TGArmors.T4_NANO_CHESTPLATE.get(),
+                TGArmors.T4_NANO_LEGGINGS.get(), TGArmors.T4_NANO_BOOTS.get());
+        for (int i = 0; i < pieces; i++) {
+            player.getAttribute(TGAttributes.ACTIVE_CAMOUFLAGE).addOrUpdateTransientModifier(new AttributeModifier(TGIds.id("test_camouflage_" + i),
+                    modifier(powered(suit.get(i)), TGAttributes.ACTIVE_CAMOUFLAGE), AttributeModifier.Operation.ADD_VALUE));
+        }
+    }
+
+    @GameTest(template = ARENA)
+    public static void fullNanosuitHidesASneakingPlayer(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        wearNanosuit(player, 3);
+        ActiveCamouflage.update(player);
+        helper.assertFalse(player.isInvisible(), "Three pieces should not hide the player");
+
+        helper.assertTrue(modifier(new ItemStack(TGArmors.T4_NANO_BOOTS.get()), TGAttributes.ACTIVE_CAMOUFLAGE) == 0.0,
+                "An empty piece should give no active camouflage");
+
+        wearNanosuit(player, 4);
+        double visible = player.getVisibilityPercent(null);
+        ActiveCamouflage.update(player);
+        helper.assertTrue(player.isInvisible() && TGPlayerData.of(player).camouflaged(), "The full suit should hide a sneaking player");
+        helper.assertTrue(player.getVisibilityPercent(null) < visible * 0.11, "Mobs should hardly notice a camouflaged player");
+
+        player.setShiftKeyDown(false);
+        ActiveCamouflage.update(player);
+        helper.assertFalse(player.isInvisible() || TGPlayerData.of(player).camouflaged(), "Standing up should show the player");
+
+        player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200));
+        player.setShiftKeyDown(true);
+        ActiveCamouflage.update(player);
+        player.setShiftKeyDown(false);
+        ActiveCamouflage.update(player);
+        helper.assertTrue(player.isInvisible() && !TGPlayerData.of(player).camouflaged(), "An invisibility potion should keep working");
+        helper.succeed();
+    }
+
+    @GameTest(template = ARENA)
+    public static void attackingAndShootingBreakActiveCamouflage(GameTestHelper helper) {
+        Player attacker = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player shooter = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (Player player : List.of(attacker, shooter)) {
+            player.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2.0, 2.5)));
+            player.setShiftKeyDown(true);
+            wearNanosuit(player, 4);
+            ActiveCamouflage.update(player);
+            helper.assertTrue(player.isInvisible(), "The player should start hidden");
+        }
+
+        attacker.attack(helper.spawnWithNoFreeWill(EntityType.PIG, 3, 2, 3));
+        ItemStack gun = new ItemStack(TGGuns.M4.get());
+        GunData.setLoaded(gun, 5);
+        shooter.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        TGGuns.M4.get().shoot(gun, helper.getLevel(), shooter, InteractionHand.MAIN_HAND, false);
+
+        int ticks = (int) Math.round(TGConfig.ACTIVE_CAMOUFLAGE_BREAK_SECONDS.get() * 20.0);
+        for (Player player : List.of(attacker, shooter)) {
+            String action = player == attacker ? "Attacking" : "Shooting";
+            helper.assertFalse(player.isInvisible(), action + " should show the player");
+            helper.runAtTickTime(ticks - 5, () -> {
+                ActiveCamouflage.update(player);
+                helper.assertFalse(player.isInvisible(), action + " should keep the camouflage off");
+            });
+            helper.runAtTickTime(ticks + 5, () -> {
+                ActiveCamouflage.update(player);
+                helper.assertTrue(player.isInvisible(), "The camouflage should come back after " + action);
+            });
+        }
+        helper.runAtTickTime(ticks + 6, helper::succeed);
     }
 }

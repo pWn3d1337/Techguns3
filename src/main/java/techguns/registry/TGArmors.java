@@ -304,17 +304,17 @@ public final class TGArmors {
     private static final Holder<ArmorMaterial> T4_NANO = material(T4_NANO_STATS, 0, SoundEvents.ARMOR_EQUIP_CHAIN);
 
     public static final DeferredItem<TGPoweredArmorItem> T4_NANO_HELMET = powered(T4_NANO, ArmorItem.Type.HELMET, T4_NANO_STATS, "t4_nano_suit",
-            PowerType.RF, 10, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f)
+            PowerType.RF, 10, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f).activeCamouflage(0.25f, 0.0f)
                     .radiationResistance(0.6f).repairMats(() -> TGItems.CARBON_PLATE.get(), () -> TGItems.CARBON_FIBERS.get()).knockbackResistance(0.175f));
     public static final DeferredItem<TGPoweredArmorItem> T4_NANO_CHESTPLATE = powered(T4_NANO, ArmorItem.Type.CHESTPLATE, T4_NANO_STATS, "t4_nano_suit",
-            PowerType.RF, 8000, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f)
+            PowerType.RF, 8000, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f).activeCamouflage(0.25f, 0.0f)
                     .battery(() -> TGAmmo.ENERGY_CELL.get(), () -> TGAmmo.ENERGY_CELL_EMPTY.get())
                     .radiationResistance(0.6f).repairMats(() -> TGItems.CARBON_PLATE.get(), () -> TGItems.CARBON_FIBERS.get()).knockbackResistance(0.325f));
     public static final DeferredItem<TGPoweredArmorItem> T4_NANO_LEGGINGS = powered(T4_NANO, ArmorItem.Type.LEGGINGS, T4_NANO_STATS, "t4_nano_suit",
-            PowerType.RF, 10, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f)
+            PowerType.RF, 10, item -> item.speed(0.22f, 0.12f, 0.0f, 0.0f).mining(0.1f, 0.0f).activeCamouflage(0.25f, 0.0f)
                     .radiationResistance(0.6f).repairMats(() -> TGItems.CARBON_PLATE.get(), () -> TGItems.CARBON_FIBERS.get()).knockbackResistance(0.225f));
     public static final DeferredItem<TGPoweredArmorItem> T4_NANO_BOOTS = powered(T4_NANO, ArmorItem.Type.BOOTS, T4_NANO_STATS, "t4_nano_suit",
-            PowerType.RF, 10, item -> item.speed(0.22f, 0.35f, 0.0f, 0.0f).mining(0.1f, 0.0f).fallProtection(0.6f, 6.0f, 0.0f, 0.0f)
+            PowerType.RF, 10, item -> item.speed(0.22f, 0.35f, 0.0f, 0.0f).mining(0.1f, 0.0f).activeCamouflage(0.25f, 0.0f).fallProtection(0.6f, 6.0f, 0.0f, 0.0f)
                     .stepAssist(1.0f, 0.0f)
                     .radiationResistance(0.6f).repairMats(() -> TGItems.CARBON_PLATE.get(), () -> TGItems.CARBON_FIBERS.get()).knockbackResistance(0.175f));
 
