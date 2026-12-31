@@ -37,6 +37,7 @@ import techguns.multiblock.MultiblockMasterBlockEntity;
 import techguns.multiblock.MultiblockSchematic;
 import techguns.recipe.OreClusterRecipe;
 import techguns.registry.TGBlockEntities;
+import techguns.registry.TGBlocks;
 import techguns.registry.TGRecipes;
 import techguns.registry.TGSounds;
 import techguns.registry.TGTags;
@@ -214,8 +215,8 @@ public class OreDrillBlockEntity extends MultiblockMasterBlockEntity {
                 .filter(recipe -> recipe.cluster() == block).findFirst().orElse(null);
     }
 
-    /** Techguns 2 {@code getClusterSize}: connected blocks of the same cluster, up to {@code limit}. */
-    private int clusterSize(BlockPos start, BlockState cluster, int limit) {
+    /** Techguns 2 {@code getClusterSize}: connected blocks of the same cluster (stone, deepslate or bedrock), up to {@code limit}. */
+    private int clusterSize(BlockPos start, Block cluster, int limit) {
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
         open.add(start);
@@ -224,7 +225,7 @@ public class OreDrillBlockEntity extends MultiblockMasterBlockEntity {
             BlockPos pos = open.poll();
             for (Direction direction : Direction.values()) {
                 BlockPos next = pos.relative(direction);
-                if (!visited.contains(next) && level.getBlockState(next) == cluster) {
+                if (!visited.contains(next) && TGBlocks.isSameOreCluster(level.getBlockState(next).getBlock(), cluster)) {
                     visited.add(next);
                     open.add(next);
                 }
@@ -263,7 +264,7 @@ public class OreDrillBlockEntity extends MultiblockMasterBlockEntity {
         int time;
         int power;
         if (effectiveLevel >= 0) {
-            int size = clusterSize(target, cluster, layout().length());
+            int size = clusterSize(target, cluster.getBlock(), layout().length());
             double orePerHour = (size * 3 + size * effectiveLevel * 0.5) * TGConfig.ORE_DRILL_MULTIPLIER_ORES.get() * recipe.oreMultiplier();
             OreClusterRecipe.Entry entry = recipe.pick(level.random);
             output = entry == null ? new ItemStack(Blocks.COBBLESTONE) : entry.itemOutput();

@@ -1,0 +1,13 @@
+{
+  "values": [
+    "techguns:bedrock_ore_cluster_coal",
+    "techguns:bedrock_ore_cluster_common_gem",
+    "techguns:bedrock_ore_cluster_common_metal",
+    "techguns:bedrock_ore_cluster_nether_crystal",
+    "techguns:bedrock_ore_cluster_oil",
+    "techguns:bedrock_ore_cluster_rare_metal",
+    "techguns:bedrock_ore_cluster_shiny_gem",
+    "techguns:bedrock_ore_cluster_shiny_metal",
+    "techguns:bedrock_ore_cluster_uranium"
+  ]
+}

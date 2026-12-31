@@ -8,6 +8,23 @@
     "techguns:ore_cluster_common_gem",
     "techguns:ore_cluster_shiny_gem",
     "techguns:ore_cluster_nether_crystal",
-    "techguns:ore_cluster_oil"
+    "techguns:ore_cluster_oil",
+    "techguns:deepslate_ore_cluster_coal",
+    "techguns:deepslate_ore_cluster_common_metal",
+    "techguns:deepslate_ore_cluster_rare_metal",
+    "techguns:deepslate_ore_cluster_shiny_metal",
+    "techguns:deepslate_ore_cluster_uranium",
+    "techguns:deepslate_ore_cluster_common_gem",
+    "techguns:deepslate_ore_cluster_shiny_gem",
+    "techguns:deepslate_ore_cluster_oil",
+    "techguns:bedrock_ore_cluster_coal",
+    "techguns:bedrock_ore_cluster_common_metal",
+    "techguns:bedrock_ore_cluster_rare_metal",
+    "techguns:bedrock_ore_cluster_shiny_metal",
+    "techguns:bedrock_ore_cluster_uranium",
+    "techguns:bedrock_ore_cluster_common_gem",
+    "techguns:bedrock_ore_cluster_shiny_gem",
+    "techguns:bedrock_ore_cluster_nether_crystal",
+    "techguns:bedrock_ore_cluster_oil"
   ]
 }

@@ -1,10 +1,12 @@
 package techguns.world.structure;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,6 +15,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
@@ -30,6 +33,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.ChunkPos;
+import techguns.registry.TGBlocks;
 import techguns.registry.TGStructures;
 import techguns.world.LegacyPaletteProcessor;
 
@@ -37,7 +41,8 @@ import techguns.world.LegacyPaletteProcessor;
  * One converted Techguns 2 structure (Techguns 2 {@code WorldgenStructure.setBlocks} with {@code cleanUpwards},
  * {@code placeFoundation} and {@code placeScannedStructure}): clears {@code clearAbove} blocks above the base layer,
  * fills up to {@code foundation} replaceable blocks below it with the base layer's block, then places the template
- * through the {@link LegacyPaletteProcessor}.
+ * through the {@link LegacyPaletteProcessor}. Ore clusters that replace deepslate or bedrock become
+ * the variant for it.
  */
 public class LegacyTemplatePiece extends TemplateStructurePiece {
     /** Base layer (template y 0, air included) per template: local position and the block it places. */
@@ -100,6 +105,7 @@ public class LegacyTemplatePiece extends TemplateStructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random, BoundingBox box,
                             ChunkPos chunkPos, BlockPos pos) {
+        Map<BlockPos, UnaryOperator<Block>> variants = clusterVariantsInside(level, box);
         for (StructureTemplate.StructureBlockInfo base : baseLayer(template, templateName)) {
             BlockPos world = StructureTemplate.calculateRelativePosition(placeSettings, base.pos()).offset(templatePosition);
             BlockState state = base.state().rotate(rotation);
@@ -122,6 +128,35 @@ public class LegacyTemplatePiece extends TemplateStructurePiece {
             }
         }
         super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
+        variants.forEach((replaced, toVariant) -> {
+            Block placed = level.getBlockState(replaced).getBlock();
+            Block variant = toVariant.apply(placed);
+            if (variant != placed) {
+                level.setBlock(replaced, variant.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        });
+    }
+
+    /**
+     * The deepslate and bedrock this piece may replace in {@code box}, with the cluster variant that belongs there; read
+     * first, because the clearing already removes it.
+     */
+    private Map<BlockPos, UnaryOperator<Block>> clusterVariantsInside(WorldGenLevel level, BoundingBox box) {
+        Map<BlockPos, UnaryOperator<Block>> found = new HashMap<>();
+        if (!boundingBox.intersects(box)) {
+            return found;
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(Math.max(box.minX(), boundingBox.minX()), Math.max(box.minY(), boundingBox.minY()),
+                Math.max(box.minZ(), boundingBox.minZ()), Math.min(box.maxX(), boundingBox.maxX()), Math.min(box.maxY(), boundingBox.maxY()),
+                Math.min(box.maxZ(), boundingBox.maxZ()))) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(BlockTags.DEEPSLATE_ORE_REPLACEABLES)) {
+                found.put(pos.immutable(), TGBlocks::deepslateOreCluster);
+            } else if (state.is(Blocks.BEDROCK)) {
+                found.put(pos.immutable(), TGBlocks::bedrockOreCluster);
+            }
+        }
+        return found;
     }
 
     private static void setIfInside(WorldGenLevel level, BoundingBox box, BlockPos pos, BlockState state) {

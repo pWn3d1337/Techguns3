@@ -39,6 +39,17 @@ public class TGBlockTagsProvider extends BlockTagsProvider {
                 TGBlocks.ORE_DRILL_SCAFFOLD.get(), TGBlocks.ORE_DRILL_ROD.get(), TGBlocks.ORE_DRILL_ENGINE.get(), TGBlocks.ORE_DRILL_CONTROLLER.get(),
                 TGBlocks.EXPLOSIVE_CHARGE.get(), TGBlocks.EXPLOSIVE_CHARGE_ADVANCED.get(), TGBlocks.TURRET.get());
         TGBlocks.ORE_CLUSTERS.forEach(block -> tag(techguns.registry.TGTags.Blocks.ORE_CLUSTERS).add(block.get()));
+        // Bedrock clusters take the place of bedrock: every vanilla tag of bedrock (wither, dragon and wind charge proof, kept by
+        // features and geodes, eternal fire in the End), and endermen place nothing on them
+        TGBlocks.BEDROCK_ORE_CLUSTERS.values().stream().sorted(java.util.Comparator.comparing(DeferredBlock::getId)).forEach(block -> {
+            tag(BlockTags.WITHER_IMMUNE).add(block.get());
+            tag(BlockTags.DRAGON_IMMUNE).add(block.get());
+            tag(BlockTags.BLOCKS_WIND_CHARGE_EXPLOSIONS).add(block.get());
+            tag(BlockTags.FEATURES_CANNOT_REPLACE).add(block.get());
+            tag(BlockTags.GEODE_INVALID_BLOCKS).add(block.get());
+            tag(BlockTags.INFINIBURN_END).add(block.get());
+            tag(Tags.Blocks.ENDERMAN_PLACE_ON_BLACKLIST).add(block.get());
+        });
         // Phase 5a2: Techguns 2 iron blocks are mined with a pickaxe (no tool needed for drops), crates are wood
         TGBlocks.LAMPS.forEach(block -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(block.get()));
         TGBlocks.LANTERNS.forEach(block -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(block.get()));

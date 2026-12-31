@@ -39,6 +39,7 @@ mechanics and effects of the Fabric 1.19.4 port. Worlds and items from Techguns 
 ### New in Techguns 3 (not in Techguns 2)
 - Nether fortress: the Techguns 2 Nether dungeon, now generated underground with an entrance hut.
 - Cities: the Techguns 2 procedural city, which Techguns 2 never spawned.
+- Deepslate and bedrock variants of the ore clusters.
 - Optional integrations: Curios for the extra slots (its visibility toggle hides the worn gear; Techguns uses its own slots without it), JEI recipe categories
   for all machines, the guide book for both Patchouli and Modonomicon, Create, Mekanism, Immersive Engineering,
   Modern Industrialization and Oritech recipes for Techguns plates and alloys, vanilla teams, FTB Teams and Open
