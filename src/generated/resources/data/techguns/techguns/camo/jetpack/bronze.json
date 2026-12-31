@@ -5,5 +5,10 @@
   "item": "techguns:jetpack",
   "name": "bronze",
   "order": 2,
-  "texture": "techguns:textures/armors/jetpack_2.png"
+  "texture": "techguns:textures/armors/jetpack_2.png",
+  "tints": [
+    15119964,
+    5588019,
+    16747038
+  ]
 }

@@ -4,5 +4,9 @@
   },
   "item": "techguns:tactical_mask",
   "name": "black",
-  "texture": "techguns:textures/armors/tacticalmask.png"
+  "texture": "techguns:textures/armors/tacticalmask.png",
+  "tints": [
+    2105376,
+    7740701
+  ]
 }

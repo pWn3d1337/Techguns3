@@ -3,6 +3,7 @@ package techguns.client.render;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -11,9 +12,11 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
 import techguns.camo.CamoData;
 import techguns.camo.TGCamo;
 import techguns.registry.TGArmors;
+import techguns.registry.TGSlotItems;
 
 /**
  * Camo textures and item icon tints for the renderers, cached per item and camo name: the camo registry lookup
@@ -34,11 +37,11 @@ public final class CamoTextures {
         gameBus.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> CAMOS.clear());
     }
 
-    /** Armor icons are layered and tinted per camo (Fabric {@code TGCamos} colors, {@link TGCamo#tints}). */
+    /** Armor and extra-slot icons are layered and tinted per camo (Fabric {@code TGCamos} colors, {@link TGCamo#tints}). */
     // MIGRATION(26.x): item color handlers are replaced by tint sources in the item model definition (1.21.4+).
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, layer) -> camo(stack).map(camo -> camo.tint(layer)).orElse(-1),
-                TGArmors.armors().stream().map(item -> item.get()).toArray(Item[]::new));
+                Stream.<DeferredItem<? extends Item>>concat(TGArmors.armors().stream(), TGSlotItems.items().stream()).map(item -> item.get()).toArray(Item[]::new));
     }
 
     /** The texture of the stack's camo; empty if its item has no camos, no world is loaded or the camo has no texture. */

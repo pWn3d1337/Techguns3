@@ -5,5 +5,9 @@
   "item": "techguns:tactical_mask",
   "name": "green",
   "order": 2,
-  "texture": "techguns:textures/armors/tacticalmask_2.png"
+  "texture": "techguns:textures/armors/tacticalmask_2.png",
+  "tints": [
+    4876856,
+    12587024
+  ]
 }

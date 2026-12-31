@@ -4,6 +4,12 @@
   },
   "item": "techguns:antigrav_pack",
   "name": "black",
-  "order": 2,
-  "texture": "techguns:textures/armors/antigravpack_2.png"
+  "order": 1,
+  "texture": "techguns:textures/armors/antigravpack_1.png",
+  "tints": [
+    5526614,
+    6959152,
+    10489872,
+    16726576
+  ]
 }

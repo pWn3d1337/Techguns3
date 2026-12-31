@@ -208,8 +208,9 @@ public final class TGCamoProvider {
                 camo("dark_green", "Dark Green", "jetpack_3"))));
         groups.add(new Group(List.of(slotItem("antigrav_pack")), Kind.SLOT, List.of(
                 camo("default", "Default", "antigravpack"),
-                camo("bronze", "Bronze", "antigravpack_1"),
-                camo("black", "Black", "antigravpack_2"),
+                // Techguns 2 has these two names swapped
+                camo("black", "Black", "antigravpack_1"),
+                camo("bronze", "Bronze", "antigravpack_2"),
                 camo("dark_green", "Dark Green", "antigravpack_3"),
                 camo("silver", "Silver", "antigravpack_4"))));
         groups.add(new Group(List.of(slotItem("tactical_mask")), Kind.SLOT, List.of(
@@ -325,6 +326,29 @@ public final class TGCamoProvider {
         tint(tints, TGArmors.T2_BERET_ITEM, "beret_texture", 0xB30000);
         tint(tints, TGArmors.T2_BERET_ITEM, "beret_texture_green", 0x009000);
         tint(tints, TGArmors.T2_BERET_ITEM, "beret_texture_black", 0x444444);
+
+        // extra-slot gear: tanks and wings, straps, stripe (nozzles and buckles stay untinted)
+        tint(tints, slotItem("jetpack"), "jetpack", 0x9B989A, 0x332B20, 0xA9A91D);
+        tint(tints, slotItem("jump_pack"), "jetpack", 0xA7A4A6, 0x403629, 0xE2E200);
+        for (String pack : List.of("jetpack", "jump_pack")) {
+            ItemLike item = slotItem(pack);
+            tint(tints, item, "jetpack_1", 0x4E4E50, 0x303032, 0xD01818);
+            tint(tints, item, "jetpack_2", 0xE6B65C, 0x554433, 0xFF8A1E);
+            tint(tints, item, "jetpack_3", 0x4C543A, 0x26382A, 0xF0F0F0);
+        }
+        // frame, glow, core ring, core (the clamps stay untinted)
+        ItemLike antigravPack = slotItem("antigrav_pack");
+        tint(tints, antigravPack, "antigravpack", 0xBCC2C5, 0x9FBCCA, 0x3590DE, 0x29C9EB);
+        tint(tints, antigravPack, "antigravpack_1", 0x545456, 0x6A3030, 0xA01010, 0xFF3A30);
+        tint(tints, antigravPack, "antigravpack_2", 0xE2B250, 0x8FA9A8, 0x1C8CC0, 0x20F0FF);
+        tint(tints, antigravPack, "antigravpack_3", 0x2A5630, 0x66806A, 0x8C9C88, 0xF0F4E4);
+        tint(tints, antigravPack, "antigravpack_4", 0xFFFFFF, 0xB4D4E0, 0x1C8CD8, 0x20F0FF);
+        // shell, visor
+        ItemLike tacticalMask = slotItem("tactical_mask");
+        tint(tints, tacticalMask, "tacticalmask", 0x202020, 0x761D1D);
+        tint(tints, tacticalMask, "tacticalmask_1", 0x1C3A24, 0x701C24);
+        tint(tints, tacticalMask, "tacticalmask_2", 0x4A6A38, 0xC01010);
+        tint(tints, tacticalMask, "tacticalmask_3", 0xE8E8E8, 0x2C3290);
         return tints;
     }
 

@@ -37,14 +37,17 @@ public class TGItemModelProvider extends ItemModelProvider {
         Map<DeferredItem<? extends Item>, List<String>> layered = layeredArmorIcons();
         TGArmors.armors().stream().filter(item -> !TGArmors.modelIconArmors().contains(item) && !layered.containsKey(item))
                 .forEach(item -> basicItem(item.get()));
-        layered.forEach((item, layers) -> {
-            ItemModelBuilder builder = withExistingParent(item.getId().getPath(), mcLoc("item/generated"));
-            for (int i = 0; i < layers.size(); i++) {
-                builder.texture("layer" + i, modLoc("item/" + layers.get(i)));
+        layered.forEach((item, layers) -> layeredItem(item.getId().getPath(), layers));
+        TGArmors.modelIconArmors().forEach(this::codeRendered);
+        TGSlotItems.items().forEach(item -> {
+            String path = item.getId().getPath();
+            Integer layerCount = SLOT_ICON_LAYERS.get(path);
+            if (layerCount == null) {
+                basicItem(item.get());
+            } else {
+                layeredItem(path, numbered(path, layerCount));
             }
         });
-        TGArmors.modelIconArmors().forEach(this::codeRendered);
-        TGSlotItems.items().forEach(item -> basicItem(item.get()));
         TGSlotItems.components().forEach(item -> basicItem(item.get()));
         // drawn by the shield renderer; vanilla shield display transforms and blocking pose. Overrides aren't inherited from
         // the parent, so each shield needs its own blocking override and model (vanilla item/shield_blocking)
@@ -59,6 +62,17 @@ public class TGItemModelProvider extends ItemModelProvider {
         TGAmmo.modelAmmo().forEach(this::codeRendered);
         codeRendered(TGGuns.STIELGRANATE);
         codeRendered(TGGuns.FRAG_GRENADE);
+    }
+
+    /** Extra-slot items with camos: icon layers tinted per camo like the armor icons. */
+    private static final Map<String, Integer> SLOT_ICON_LAYERS = Map.of("jetpack", 4, "jump_pack", 4, "antigrav_pack", 5, "tactical_mask", 2);
+
+    /** A flat icon of several layers; layer i gets tint index i. */
+    private void layeredItem(String path, List<String> layers) {
+        ItemModelBuilder builder = withExistingParent(path, mcLoc("item/generated"));
+        for (int i = 0; i < layers.size(); i++) {
+            builder.texture("layer" + i, modLoc("item/" + layers.get(i)));
+        }
     }
 
     /**

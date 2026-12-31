@@ -5,5 +5,11 @@
   "item": "techguns:antigrav_pack",
   "name": "silver",
   "order": 4,
-  "texture": "techguns:textures/armors/antigravpack_4.png"
+  "texture": "techguns:textures/armors/antigravpack_4.png",
+  "tints": [
+    16777215,
+    11850976,
+    1871064,
+    2158847
+  ]
 }
