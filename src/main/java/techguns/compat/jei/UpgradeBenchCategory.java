@@ -3,6 +3,7 @@ package techguns.compat.jei;
 import java.util.ArrayList;
 import java.util.List;
 
+import mezz.jei.api.gui.ITickTimer;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -10,10 +11,12 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import techguns.TGIds;
+import techguns.client.gui.machine.UpgradeBenchScreen;
 import techguns.recipe.MachineInput;
 import techguns.recipe.UpgradeBenchRecipe;
 import techguns.registry.TGArmors;
@@ -25,9 +28,14 @@ import techguns.registry.TGBlocks;
  */
 public class UpgradeBenchCategory extends TGRecipeCategory<RecipeHolder<UpgradeBenchRecipe>> {
     public static final RecipeType<RecipeHolder<UpgradeBenchRecipe>> TYPE = RecipeType.createRecipeHolderType(TGIds.id("upgrade_bench"));
+    private final ITickTimer frame;
+    private final ITickTimer hue;
 
     public UpgradeBenchCategory(IGuiHelper helper) {
         super(helper, TYPE, "techguns.container.upgradebench", TGIds.id("textures/gui/upgrade_bench_gui.png"), TGBlocks.UPGRADE_BENCH.get(), false);
+        // Techguns 2 UpgradeBenchAnimation: a frame per tick, once through the colors in 360 ticks, as on the bench screen
+        frame = helper.createTickTimer(4, 3, true);
+        hue = helper.createTickTimer(360, 359, false);
     }
 
     @Override
@@ -38,6 +46,11 @@ public class UpgradeBenchCategory extends TGRecipeCategory<RecipeHolder<UpgradeB
     @Override
     protected int time(RecipeHolder<UpgradeBenchRecipe> holder) {
         return 0;
+    }
+
+    @Override
+    protected void drawProgress(RecipeHolder<UpgradeBenchRecipe> holder, GuiGraphics graphics) {
+        UpgradeBenchScreen.drawProgress(graphics, -GUI_X, -GUI_Y, frame.getValue(), hue.getValue() / 360.0f);
     }
 
     @Override

@@ -4,5 +4,10 @@
   },
   "item": "techguns:jump_pack",
   "name": "default",
-  "texture": "techguns:textures/armors/jetpack.png"
+  "texture": "techguns:textures/armors/jetpack.png",
+  "tints": [
+    10986662,
+    4208169,
+    14868992
+  ]
 }

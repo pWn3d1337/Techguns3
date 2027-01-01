@@ -79,7 +79,7 @@ public class OreDrillPartItem extends BlockItem {
         return false;
     }
 
-    /** Techguns 2 {@code getHasConnectedDrillRod}: a drill rod touches the cluster (its connected blocks of one kind). */
+    /** Techguns 2 {@code getHasConnectedDrillRod}: a drill rod touches the cluster (its connected blocks of one kind, whatever they sit in). */
     private static boolean hasRod(BlockGetter level, BlockPos start) {
         Block cluster = level.getBlockState(start).getBlock();
         Set<BlockPos> visited = new HashSet<>();
@@ -94,7 +94,7 @@ public class OreDrillPartItem extends BlockItem {
                 if (state.is(TGBlocks.ORE_DRILL_ROD.get())) {
                     return true;
                 }
-                if (state.is(cluster) && visited.add(next)) {
+                if (TGBlocks.isSameOreCluster(state.getBlock(), cluster) && visited.add(next)) {
                     open.add(next);
                 }
             }

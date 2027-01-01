@@ -304,6 +304,12 @@ public class TGMachineTests {
         helper.assertTrue(OreDrillPartItem.placementError(level, helper.absolutePos(cluster.above(2)), rod) == null, "A rod on a rod is fine");
         helper.assertTrue("techguns.msg.error.alreadyrod".equals(OreDrillPartItem.placementError(level, helper.absolutePos(cluster.east().above()), rod)),
                 "A second rod at the same cluster is refused");
+        helper.setBlock(cluster.east(), TGBlocks.DEEPSLATE_ORE_CLUSTER_COAL.get());
+        helper.assertTrue("techguns.msg.error.alreadyrod".equals(OreDrillPartItem.placementError(level, helper.absolutePos(cluster.east().above()), rod)),
+                "also when the cluster is part deepslate");
+        helper.setBlock(cluster.east(), TGBlocks.BEDROCK_ORE_CLUSTER_COAL.get());
+        helper.assertTrue("techguns.msg.error.alreadyrod".equals(OreDrillPartItem.placementError(level, helper.absolutePos(cluster.east().above()), rod)),
+                "or part bedrock");
         BlockPos first = new BlockPos(1, 1, 6);
         helper.setBlock(first, controller);
         helper.assertTrue("techguns.msg.error.oredrill.controllernext".equals(OreDrillPartItem.placementError(level, helper.absolutePos(first.east()), controller)),

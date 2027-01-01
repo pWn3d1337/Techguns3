@@ -31,8 +31,12 @@ public class UpgradeBenchScreen extends TGMachineScreen<UpgradeBenchMenu> {
             return;
         }
         long time = minecraft.level.getGameTime();
-        int frame = 3 - (int) (time % 4);
-        Color color = new Color(Color.HSBtoRGB((time % 360) / 360.0f, 1.0f, 1.0f));
+        drawProgress(graphics, x, y, 3 - (int) (time % 4), (time % 360) / 360.0f);
+    }
+
+    /** One of the four frames of the animated lines between the slots, tinted; {@code x}, {@code y}: GUI corner. Also used by JEI. */
+    public static void drawProgress(GuiGraphics graphics, int x, int y, int frame, float hue) {
+        Color color = new Color(Color.HSBtoRGB(hue, 1.0f, 1.0f));
         graphics.setColor(color.getRed() / 255.0f, color.getGreen() / 255.0f, color.getBlue() / 255.0f, 1.0f);
         graphics.blit(TEXTURE, x + 37, y + 40, frame >= 2 ? 0 : 89, 167 + (frame % 2 == 1 ? 0 : 31), 89, 31);
         graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);

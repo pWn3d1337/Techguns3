@@ -4,6 +4,12 @@
   },
   "item": "techguns:antigrav_pack",
   "name": "bronze",
-  "order": 1,
-  "texture": "techguns:textures/armors/antigravpack_1.png"
+  "order": 2,
+  "texture": "techguns:textures/armors/antigravpack_2.png",
+  "tints": [
+    14856784,
+    9415080,
+    1871040,
+    2158847
+  ]
 }

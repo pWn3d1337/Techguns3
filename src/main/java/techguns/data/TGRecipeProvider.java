@@ -214,10 +214,14 @@ public class TGRecipeProvider extends RecipeProvider {
         return OreClusterRecipe.Entry.item(Ingredient.of(TGTags.Items.ore(material)), weight);
     }
 
+    /** The definition of a cluster and the same one for its deepslate and bedrock variants. */
     private void oreCluster(RecipeOutput output, net.neoforged.neoforge.registries.DeferredBlock<? extends net.minecraft.world.level.block.Block> cluster,
                             int miningLevel, float oreMultiplier, float powerMultiplier, OreClusterRecipe.Entry... entries) {
-        output.accept(TGIds.id("ore_cluster/" + cluster.getId().getPath().replace("ore_cluster_", "")),
-                new OreClusterRecipe(cluster.get(), miningLevel, oreMultiplier, powerMultiplier, List.of(entries)), null);
+        for (var block : java.util.stream.Stream.of(cluster, TGBlocks.DEEPSLATE_ORE_CLUSTERS.get(cluster),
+                TGBlocks.BEDROCK_ORE_CLUSTERS.get(cluster)).filter(java.util.Objects::nonNull).toList()) {
+            output.accept(TGIds.id("ore_cluster/" + block.getId().getPath().replace("ore_cluster_", "")),
+                    new OreClusterRecipe(block.get(), miningLevel, oreMultiplier, powerMultiplier, List.of(entries)), null);
+        }
     }
 
     /** Techguns 2 armor recipes. */

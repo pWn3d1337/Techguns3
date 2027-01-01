@@ -1,6 +1,10 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "techguns:item/antigrav_pack"
+    "layer0": "techguns:item/antigrav_pack_layer1",
+    "layer1": "techguns:item/antigrav_pack_layer2",
+    "layer2": "techguns:item/antigrav_pack_layer3",
+    "layer3": "techguns:item/antigrav_pack_layer4",
+    "layer4": "techguns:item/antigrav_pack_layer5"
   }
 }

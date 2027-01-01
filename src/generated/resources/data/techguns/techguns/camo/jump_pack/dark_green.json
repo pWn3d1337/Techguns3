@@ -5,5 +5,10 @@
   "item": "techguns:jump_pack",
   "name": "dark_green",
   "order": 3,
-  "texture": "techguns:textures/armors/jetpack_3.png"
+  "texture": "techguns:textures/armors/jetpack_3.png",
+  "tints": [
+    5002298,
+    2504746,
+    15790320
+  ]
 }

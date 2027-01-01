@@ -1,11 +1,14 @@
 package techguns.gametest;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,6 +31,7 @@ import techguns.machine.OreDrillSchematic;
 import techguns.machine.TGMachineBlockEntity;
 import techguns.multiblock.MultiblockPart;
 import techguns.multiblock.MultiblockPartBlock;
+import techguns.multiblock.OreDrillPartItem;
 import techguns.recipe.OreClusterRecipe;
 import techguns.registry.TGBlocks;
 import techguns.registry.TGItems;
@@ -56,35 +60,39 @@ public class TGOreDrillTests {
         return (OreDrillBlockEntity) helper.getBlockEntity(CONTROLLER);
     }
 
+    private static OreDrillBlockEntity drill3x3(GameTestHelper helper, int rods, int clusters, boolean complete) {
+        return drill3x3(helper, CONTROLLER, rods, clusters, complete);
+    }
+
     /**
      * A 3x3 drill (radius 1): two 3x3 engine layers, {@code rods} rods, then {@code clusters} coal clusters (one under
      * the rods, the others around it). With {@code complete} the frame and scaffold are added by the schematic.
      */
-    private static OreDrillBlockEntity drill3x3(GameTestHelper helper, int rods, int clusters, boolean complete) {
-        helper.setBlock(CONTROLLER, TGBlocks.ORE_DRILL_CONTROLLER.get());
+    private static OreDrillBlockEntity drill3x3(GameTestHelper helper, BlockPos controller, int rods, int clusters, boolean complete) {
+        helper.setBlock(controller, TGBlocks.ORE_DRILL_CONTROLLER.get());
         for (int h = 1; h <= 2; h++) {
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
-                    helper.setBlock(CONTROLLER.below(h).offset(x, 0, z), TGBlocks.ORE_DRILL_ENGINE.get());
+                    helper.setBlock(controller.below(h).offset(x, 0, z), TGBlocks.ORE_DRILL_ENGINE.get());
                 }
             }
         }
         for (int h = 3; h < 3 + rods; h++) {
-            helper.setBlock(CONTROLLER.below(h), TGBlocks.ORE_DRILL_ROD.get());
+            helper.setBlock(controller.below(h), TGBlocks.ORE_DRILL_ROD.get());
         }
-        BlockPos cluster = CONTROLLER.below(3 + rods);
+        BlockPos cluster = controller.below(3 + rods);
         BlockPos[] around = {cluster, cluster.west(), cluster.east(), cluster.north(), cluster.south()};
         for (int i = 0; i < clusters; i++) {
             helper.setBlock(around[i], TGBlocks.ORE_CLUSTER_COAL.get());
         }
         if (complete) {
-            for (MultiblockPart part : OreDrillSchematic.INSTANCE.parts(helper.getLevel(), helper.absolutePos(CONTROLLER), Direction.UP)) {
+            for (MultiblockPart part : OreDrillSchematic.INSTANCE.parts(helper.getLevel(), helper.absolutePos(controller), Direction.UP)) {
                 if (!part.isAir() && helper.getLevel().isEmptyBlock(part.pos())) {
                     helper.getLevel().setBlockAndUpdate(part.pos(), part.block().defaultBlockState());
                 }
             }
         }
-        return (OreDrillBlockEntity) helper.getBlockEntity(CONTROLLER);
+        return (OreDrillBlockEntity) helper.getBlockEntity(controller);
     }
 
     @GameTest(template = ARENA)
@@ -188,6 +196,78 @@ public class TGOreDrillTests {
         });
     }
 
+    /** A cluster that is part stone, part deepslate, mined through a deepslate block, works like an all-stone one. */
+    @GameTest(template = ARENA, timeoutTicks = 400)
+    public static void largeDrillMinesDeepslateCluster(GameTestHelper helper) {
+        OreDrillBlockEntity drill = drill3x3(helper, 3, 5, true);
+        BlockPos target = CONTROLLER.below(6);
+        for (BlockPos pos : List.of(target, target.east(), target.south())) {
+            helper.assertTrue(helper.getBlockState(pos).is(TGBlocks.ORE_CLUSTER_COAL.get()), "Coal cluster at " + pos);
+            helper.setBlock(pos, TGBlocks.DEEPSLATE_ORE_CLUSTER_COAL.get());
+        }
+        helper.assertTrue(drill.tryForm(player(helper), Direction.UP), "The drill forms on a deepslate cluster");
+        drill.getEnergy().setEnergy(OreDrillBlockEntity.ENERGY_CAPACITY);
+        drill.getInventory().setStackInSlot(OreDrillBlockEntity.SLOT_DRILL, new ItemStack(TGItems.ORE_DRILL_HEAD_MEDIUM_CARBON.get()));
+        helper.runAfterDelay(2, () -> {
+            // the same numbers as largeDrillMinesCoalCluster
+            int total = drill.getData().get(TGMachineBlockEntity.DATA_TOTAL_TIME);
+            helper.assertTrue(total == (int) (60.0 / 275.0 * 1200.0), "275 ores per hour, got time " + total);
+            int power = drill.getData().get(OreDrillBlockEntity.DATA_POWER_LOW);
+            helper.assertTrue(power == (int) (8 * 275.0 * 1.2 * 0.1f), "The same power as stone, got " + power);
+        });
+        helper.runAfterDelay(270, () -> {
+            ItemStack out = drill.getInventory().getStackInSlot(OreDrillBlockEntity.SLOT_OUTPUT_FIRST);
+            helper.assertTrue(out.is(Items.COAL_ORE) || out.is(Items.DIAMOND), "The deepslate coal cluster gives coal ore (or a diamond), got " + out);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * At the bottom of the world: a 3x3 drill down to two coal clusters in the lowest bedrock layer. The bedrock around
+     * them is no part of the cluster and no drill target.
+     */
+    @GameTest(template = ARENA)
+    public static void drillMinesBedrockClusterAtTheWorldBottom(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos column = helper.absolutePos(CONTROLLER);
+        BlockPos target = new BlockPos(column.getX(), level.getMinBuildHeight(), column.getZ());
+        BlockPos controller = target.above(6);
+        // GameTestHelper.relativePos turns the position by 180 degrees
+        BlockPos relative = controller.subtract(helper.absolutePos(BlockPos.ZERO));
+        // the ground there, put back at the end
+        Map<BlockPos, BlockState> ground = new LinkedHashMap<>();
+        for (BlockPos pos : BlockPos.betweenClosed(target.offset(-2, 0, -2), controller.offset(2, 0, 2))) {
+            ground.put(pos.immutable(), level.getBlockState(pos));
+            level.setBlockAndUpdate(pos, (pos.getY() == target.getY() ? Blocks.BEDROCK : Blocks.AIR).defaultBlockState());
+        }
+        BlockState rod = TGBlocks.ORE_DRILL_ROD.get().defaultBlockState();
+        helper.assertTrue("techguns.msg.error.rodplacement".equals(OreDrillPartItem.placementError(level, target.above(), rod)),
+                "No drill rod on plain bedrock");
+        OreDrillBlockEntity drill = drill3x3(helper, relative, 3, 0, true);
+        helper.assertTrue(drill.getBlockPos().equals(controller), "The controller stands at " + controller);
+        helper.assertTrue(OreDrillSchematic.layout(level, controller).isEmpty(), "Plain bedrock is no drill target");
+
+        level.setBlockAndUpdate(target, TGBlocks.BEDROCK_ORE_CLUSTER_COAL.get().defaultBlockState());
+        level.setBlockAndUpdate(target.east(), TGBlocks.BEDROCK_ORE_CLUSTER_COAL.get().defaultBlockState());
+        level.setBlockAndUpdate(target.above(), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(target.above(2), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(target.above(3), Blocks.AIR.defaultBlockState());
+        helper.assertTrue(OreDrillPartItem.placementError(level, target.above(), rod) == null, "A rod on the bedrock cluster is fine");
+        drill = drill3x3(helper, relative, 3, 0, true);
+        helper.assertTrue(drill.tryForm(player(helper), Direction.UP), "The drill forms on a cluster at the world bottom");
+        drill.getEnergy().setEnergy(OreDrillBlockEntity.ENERGY_CAPACITY);
+        drill.getInventory().setStackInSlot(OreDrillBlockEntity.SLOT_DRILL, new ItemStack(TGItems.ORE_DRILL_HEAD_MEDIUM_CARBON.get()));
+        OreDrillBlockEntity running = drill;
+        helper.runAfterDelay(2, () -> {
+            // as in largeDrillMinesCoalCluster, but cluster size 2: (6 + 5) * 10 = 110 ores/h
+            int total = running.getData().get(TGMachineBlockEntity.DATA_TOTAL_TIME);
+            helper.assertTrue(running.isWorking() && total == (int) (60.0 / 110.0 * 1200.0), "110 ores per hour, got time " + total);
+            running.getInventory().setStackInSlot(OreDrillBlockEntity.SLOT_DRILL, ItemStack.EMPTY);
+            ground.forEach(level::setBlockAndUpdate);
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 500)
     public static void weakHeadMinesCobblestone(GameTestHelper helper) {
         OreDrillBlockEntity drill = miniDrill(helper, TGBlocks.ORE_CLUSTER_URANIUM.get());
@@ -249,12 +329,49 @@ public class TGOreDrillTests {
         });
     }
 
+    /** The bedrock clusters have every vanilla tag of bedrock, so neither a wither nor the ender dragon destroys them. */
+    @GameTest(template = ARENA)
+    public static void bedrockClustersResistLikeBedrock(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(CONTROLLER);
+        var wither = net.minecraft.world.entity.EntityType.WITHER.create(level);
+        var dragon = net.minecraft.world.entity.EntityType.ENDER_DRAGON.create(level);
+        var bedrockTags = Blocks.BEDROCK.defaultBlockState().getTags().filter(t -> t.location().getNamespace().equals("minecraft")).toList();
+        helper.assertTrue(bedrockTags.size() >= 6, "Vanilla bedrock has its tags, got " + bedrockTags);
+        for (var cluster : TGBlocks.BEDROCK_ORE_CLUSTERS.values()) {
+            var state = cluster.get().defaultBlockState();
+            for (var tag : bedrockTags) {
+                helper.assertTrue(state.is(tag), cluster.getId() + " is in " + tag.location() + " like bedrock");
+            }
+            level.setBlockAndUpdate(pos, state);
+            helper.assertFalse(state.canEntityDestroy(level, pos, wither), "A wither can't destroy " + cluster.getId());
+            helper.assertFalse(state.canEntityDestroy(level, pos, dragon), "The ender dragon can't destroy " + cluster.getId());
+            helper.assertTrue(cluster.get().getExplosionResistance() == Blocks.BEDROCK.getExplosionResistance(), cluster.getId() + " is blast proof");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = ARENA)
     public static void everyClusterHasADefinition(GameTestHelper helper) {
         List<OreClusterRecipe> recipes = helper.getLevel().getRecipeManager().getAllRecipesFor(TGRecipes.ORE_CLUSTER.get()).stream()
                 .map(RecipeHolder::value).toList();
         for (var cluster : TGBlocks.ORE_CLUSTERS) {
             helper.assertTrue(recipes.stream().filter(r -> r.cluster() == cluster.get()).count() == 1, cluster.getId() + " has one definition");
+        }
+        for (var variants : List.of(TGBlocks.DEEPSLATE_ORE_CLUSTERS, TGBlocks.BEDROCK_ORE_CLUSTERS)) {
+            variants.forEach((stone, variant) -> {
+                OreClusterRecipe a = recipes.stream().filter(r -> r.cluster() == stone.get()).findFirst().orElseThrow();
+                OreClusterRecipe b = recipes.stream().filter(r -> r.cluster() == variant.get()).findFirst().orElseThrow();
+                helper.assertTrue(a.miningLevel() == b.miningLevel() && a.oreMultiplier() == b.oreMultiplier() && a.powerMultiplier() == b.powerMultiplier()
+                        && a.entries().size() == b.entries().size(), variant.getId() + " is defined like " + stone.getId());
+                for (int i = 0; i < a.entries().size(); i++) {
+                    OreClusterRecipe.Entry x = a.entries().get(i);
+                    OreClusterRecipe.Entry y = b.entries().get(i);
+                    helper.assertTrue(x.weight() == y.weight() && ItemStack.matches(x.itemOutput(), y.itemOutput())
+                            && FluidStack.matches(x.fluidOutput(), y.fluidOutput()), variant.getId() + " gives the same as " + stone.getId());
+                }
+                helper.assertTrue(variant.get().defaultDestroyTime() == stone.get().defaultDestroyTime(), variant.getId() + " is unbreakable too");
+            });
         }
         OreClusterRecipe common = recipes.stream().filter(r -> r.cluster() == TGBlocks.ORE_CLUSTER_COMMON_METAL.get()).findFirst().orElseThrow();
         helper.assertTrue(common.miningLevel() == 0 && common.oreMultiplier() == 5.0f, "Common metal: mining level 0, 5x ores");

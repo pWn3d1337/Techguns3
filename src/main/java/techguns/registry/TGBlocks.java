@@ -3,7 +3,7 @@ package techguns.registry;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
+import java.util.Map;
 import java.util.function.BiFunction;
 
 import net.minecraft.util.valueproviders.UniformInt;
@@ -312,8 +312,54 @@ public final class TGBlocks {
     public static final DeferredBlock<Block> ORE_CLUSTER_SHINY_GEM = oreCluster("shiny_gem");
     public static final DeferredBlock<Block> ORE_CLUSTER_NETHER_CRYSTAL = oreCluster("nether_crystal");
     public static final DeferredBlock<Block> ORE_CLUSTER_OIL = oreCluster("oil");
+    // Deepslate variants (not in Techguns 2): the same cluster in deepslate. Nether crystal sits in netherrack and has none.
+    public static final DeferredBlock<Block> DEEPSLATE_ORE_CLUSTER_COAL = deepslateOreCluster("coal");
+    public static final DeferredBlock<Block> DEEPSLATE_ORE_CLUSTER_COMMON_METAL = deepslateOreCluster("common_metal");
+    public static final DeferredBlock<Block> DEEPSLATE_ORE_CLUSTER_RARE_METAL = deepslateOreCluster("rare_metal");
+    public static final DeferredBlock<Block> DEEPSLATE_ORE_CLUSTER_SHINY_METAL = deepslateOreCluster("shiny_metal");
+    public static final DeferredBlock<Block> DEEPSLATE_ORE_CLUSTER_URANIUM = deepslateOreCluster("uranium");
+    public static final DeferredBlock<Block> DEEPSLATE_ORE_CLUSTER_COMMON_GEM = deepslateOreCluster("common_gem");
+    public static final DeferredBlock<Block> DEEPSLATE_ORE_CLUSTER_SHINY_GEM = deepslateOreCluster("shiny_gem");
+    public static final DeferredBlock<Block> DEEPSLATE_ORE_CLUSTER_OIL = deepslateOreCluster("oil");
+    /** Stone cluster to its deepslate variant. */
+    public static final Map<DeferredBlock<Block>, DeferredBlock<Block>> DEEPSLATE_ORE_CLUSTERS = Map.of(
+            ORE_CLUSTER_COAL, DEEPSLATE_ORE_CLUSTER_COAL,
+            ORE_CLUSTER_COMMON_METAL, DEEPSLATE_ORE_CLUSTER_COMMON_METAL,
+            ORE_CLUSTER_RARE_METAL, DEEPSLATE_ORE_CLUSTER_RARE_METAL,
+            ORE_CLUSTER_SHINY_METAL, DEEPSLATE_ORE_CLUSTER_SHINY_METAL,
+            ORE_CLUSTER_URANIUM, DEEPSLATE_ORE_CLUSTER_URANIUM,
+            ORE_CLUSTER_COMMON_GEM, DEEPSLATE_ORE_CLUSTER_COMMON_GEM,
+            ORE_CLUSTER_SHINY_GEM, DEEPSLATE_ORE_CLUSTER_SHINY_GEM,
+            ORE_CLUSTER_OIL, DEEPSLATE_ORE_CLUSTER_OIL);
+    // Bedrock variants (not in Techguns 2): the same cluster in bedrock, nether crystal included (bedrock is in the Nether too).
+    public static final DeferredBlock<Block> BEDROCK_ORE_CLUSTER_COAL = bedrockOreCluster("coal");
+    public static final DeferredBlock<Block> BEDROCK_ORE_CLUSTER_COMMON_METAL = bedrockOreCluster("common_metal");
+    public static final DeferredBlock<Block> BEDROCK_ORE_CLUSTER_RARE_METAL = bedrockOreCluster("rare_metal");
+    public static final DeferredBlock<Block> BEDROCK_ORE_CLUSTER_SHINY_METAL = bedrockOreCluster("shiny_metal");
+    public static final DeferredBlock<Block> BEDROCK_ORE_CLUSTER_URANIUM = bedrockOreCluster("uranium");
+    public static final DeferredBlock<Block> BEDROCK_ORE_CLUSTER_COMMON_GEM = bedrockOreCluster("common_gem");
+    public static final DeferredBlock<Block> BEDROCK_ORE_CLUSTER_SHINY_GEM = bedrockOreCluster("shiny_gem");
+    public static final DeferredBlock<Block> BEDROCK_ORE_CLUSTER_NETHER_CRYSTAL = bedrockOreCluster("nether_crystal");
+    public static final DeferredBlock<Block> BEDROCK_ORE_CLUSTER_OIL = bedrockOreCluster("oil");
+    /** Stone (or netherrack) cluster to its bedrock variant. */
+    public static final Map<DeferredBlock<Block>, DeferredBlock<Block>> BEDROCK_ORE_CLUSTERS = Map.of(
+            ORE_CLUSTER_COAL, BEDROCK_ORE_CLUSTER_COAL,
+            ORE_CLUSTER_COMMON_METAL, BEDROCK_ORE_CLUSTER_COMMON_METAL,
+            ORE_CLUSTER_RARE_METAL, BEDROCK_ORE_CLUSTER_RARE_METAL,
+            ORE_CLUSTER_SHINY_METAL, BEDROCK_ORE_CLUSTER_SHINY_METAL,
+            ORE_CLUSTER_URANIUM, BEDROCK_ORE_CLUSTER_URANIUM,
+            ORE_CLUSTER_COMMON_GEM, BEDROCK_ORE_CLUSTER_COMMON_GEM,
+            ORE_CLUSTER_SHINY_GEM, BEDROCK_ORE_CLUSTER_SHINY_GEM,
+            ORE_CLUSTER_NETHER_CRYSTAL, BEDROCK_ORE_CLUSTER_NETHER_CRYSTAL,
+            ORE_CLUSTER_OIL, BEDROCK_ORE_CLUSTER_OIL);
+    /** All clusters, the deepslate and bedrock variants included. */
     public static final List<DeferredBlock<Block>> ORE_CLUSTERS = List.of(ORE_CLUSTER_COAL, ORE_CLUSTER_COMMON_METAL, ORE_CLUSTER_RARE_METAL,
-            ORE_CLUSTER_SHINY_METAL, ORE_CLUSTER_URANIUM, ORE_CLUSTER_COMMON_GEM, ORE_CLUSTER_SHINY_GEM, ORE_CLUSTER_NETHER_CRYSTAL, ORE_CLUSTER_OIL);
+            ORE_CLUSTER_SHINY_METAL, ORE_CLUSTER_URANIUM, ORE_CLUSTER_COMMON_GEM, ORE_CLUSTER_SHINY_GEM, ORE_CLUSTER_NETHER_CRYSTAL, ORE_CLUSTER_OIL,
+            DEEPSLATE_ORE_CLUSTER_COAL, DEEPSLATE_ORE_CLUSTER_COMMON_METAL, DEEPSLATE_ORE_CLUSTER_RARE_METAL, DEEPSLATE_ORE_CLUSTER_SHINY_METAL,
+            DEEPSLATE_ORE_CLUSTER_URANIUM, DEEPSLATE_ORE_CLUSTER_COMMON_GEM, DEEPSLATE_ORE_CLUSTER_SHINY_GEM, DEEPSLATE_ORE_CLUSTER_OIL,
+            BEDROCK_ORE_CLUSTER_COAL, BEDROCK_ORE_CLUSTER_COMMON_METAL, BEDROCK_ORE_CLUSTER_RARE_METAL, BEDROCK_ORE_CLUSTER_SHINY_METAL,
+            BEDROCK_ORE_CLUSTER_URANIUM, BEDROCK_ORE_CLUSTER_COMMON_GEM, BEDROCK_ORE_CLUSTER_SHINY_GEM, BEDROCK_ORE_CLUSTER_NETHER_CRYSTAL,
+            BEDROCK_ORE_CLUSTER_OIL);
 
     /** Fabric Ammo Bench: no block entity, the menu keeps the inputs. */
     public static final DeferredBlock<AmmoBenchBlock> AMMO_BENCH = withItem("ammo_bench", () -> new AmmoBenchBlock(machine()));
@@ -417,6 +463,56 @@ public final class TGBlocks {
     private static DeferredBlock<Block> oreCluster(String name) {
         return withItem("ore_cluster_" + name, () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                 .instrument(NoteBlockInstrument.BASEDRUM).strength(-1.0f, 3600000.0f).noLootTable().isValidSpawn((s, l, p, e) -> false)));
+    }
+
+    /** {@link #oreCluster} in deepslate. */
+    private static DeferredBlock<Block> deepslateOreCluster(String name) {
+        return withItem("deepslate_ore_cluster_" + name, () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
+                .instrument(NoteBlockInstrument.BASEDRUM).strength(-1.0f, 3600000.0f).sound(SoundType.DEEPSLATE).noLootTable()
+                .isValidSpawn((s, l, p, e) -> false)));
+    }
+
+    /** {@link #oreCluster} in bedrock: the properties of vanilla's bedrock, and its tags ({@code TGBlockTagsProvider}). */
+    private static DeferredBlock<Block> bedrockOreCluster(String name) {
+        return withItem("bedrock_ore_cluster_" + name, () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                .instrument(NoteBlockInstrument.BASEDRUM).strength(-1.0f, 3600000.0f).sound(SoundType.STONE).noLootTable()
+                .isValidSpawn((s, l, p, e) -> false)));
+    }
+
+    /** The deepslate variant of a stone ore cluster; {@code block} itself if it has none. */
+    public static Block deepslateOreCluster(Block block) {
+        return oreClusterVariant(DEEPSLATE_ORE_CLUSTERS, block);
+    }
+
+    /** The bedrock variant of a stone (or netherrack) ore cluster; {@code block} itself if it has none. */
+    public static Block bedrockOreCluster(Block block) {
+        return oreClusterVariant(BEDROCK_ORE_CLUSTERS, block);
+    }
+
+    private static Block oreClusterVariant(Map<DeferredBlock<Block>, DeferredBlock<Block>> variants, Block block) {
+        for (var entry : variants.entrySet()) {
+            if (entry.getKey().get() == block) {
+                return entry.getValue().get();
+            }
+        }
+        return block;
+    }
+
+    /** The stone (or netherrack) cluster of a variant; {@code block} itself if it is none. */
+    private static Block baseOreCluster(Block block) {
+        for (var variants : List.of(DEEPSLATE_ORE_CLUSTERS, BEDROCK_ORE_CLUSTERS)) {
+            for (var entry : variants.entrySet()) {
+                if (entry.getValue().get() == block) {
+                    return entry.getKey().get();
+                }
+            }
+        }
+        return block;
+    }
+
+    /** Whether two blocks are the same kind of ore cluster: a cluster may be part stone, part deepslate, part bedrock. */
+    public static boolean isSameOreCluster(Block a, Block b) {
+        return a == b || baseOreCluster(a) == baseOreCluster(b);
     }
 
     /** Vanilla {@code iron_block}. */

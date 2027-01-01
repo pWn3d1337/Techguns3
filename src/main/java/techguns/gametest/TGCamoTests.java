@@ -18,6 +18,7 @@ import techguns.camo.TGCamo;
 import techguns.registry.TGArmors;
 import techguns.registry.TGComponents;
 import techguns.registry.TGGuns;
+import techguns.registry.TGSlotItems;
 
 /**
  * Camos (Phase 4 batch 4d): the {@code techguns:camo} datapack registry lists each item's camos, the stack stores the
@@ -70,6 +71,11 @@ public class TGCamoTests {
         helper.assertTrue(hev.tint(1) == -1 && hev.tint(2) == 0xFF8BC2FF, "The HEV helmet's middle layer stays untinted, the visor is blue");
         helper.assertTrue(CamoData.current(registries, new ItemStack(TGArmors.STEAM_HELMET.get())).orElseThrow().tints().isEmpty(),
                 "Steam armor icons are 3D models without tints");
+        for (var slotItem : List.of(TGSlotItems.JETPACK, TGSlotItems.JUMP_PACK, TGSlotItems.ANTIGRAV_PACK, TGSlotItems.TACTICAL_MASK)) {
+            List<TGCamo> camos = CamoData.camos(registries, new ItemStack(slotItem.get()));
+            helper.assertTrue(camos.size() > 1 && camos.stream().map(TGCamo::tints).filter(tints -> !tints.isEmpty()).distinct().count() == camos.size(),
+                    "Every camo of " + slotItem.getId() + " should have its own icon tints");
+        }
         helper.succeed();
     }
 

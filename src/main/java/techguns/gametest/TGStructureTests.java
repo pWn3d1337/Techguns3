@@ -208,6 +208,41 @@ public class TGStructureTests {
         helper.succeed();
     }
 
+    /** The clusters of a spike placed at {@code origin} into {@code ground}: position to block. */
+    private static Map<BlockPos, Block> spikeClusters(ServerLevel level, BlockPos origin, Block ground) {
+        BlockPos end = origin.offset(7, 6, 7);
+        for (BlockPos pos : BlockPos.betweenClosed(origin, end)) {
+            level.setBlock(pos, ground.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        LegacyTemplatePiece piece = new LegacyTemplatePiece(level.getStructureManager(), TGIds.id("ore_cluster_spike"), origin, Rotation.NONE,
+                new BlockPos(4, 0, 4), LegacyPaletteProcessor.BiomeColor.WOODLAND, 0, 6, false);
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(1),
+                BoundingBox.fromCorners(origin, end), new ChunkPos(origin), origin);
+        Map<BlockPos, Block> clusters = new HashMap<>();
+        for (BlockPos pos : BlockPos.betweenClosed(origin, end)) {
+            if (level.getBlockState(pos).is(techguns.registry.TGTags.Blocks.ORE_CLUSTERS)) {
+                clusters.put(pos.immutable(), level.getBlockState(pos).getBlock());
+            }
+        }
+        return clusters;
+    }
+
+    @GameTest(template = ARENA)
+    public static void clustersInDeepslateOrBedrockUseTheVariant(GameTestHelper helper) {
+        BlockPos origin = helper.absolutePos(new BlockPos(0, 1, 0));
+        Map<BlockPos, Block> stone = spikeClusters(helper.getLevel(), origin, Blocks.STONE);
+        Map<BlockPos, Block> deepslate = spikeClusters(helper.getLevel(), origin, Blocks.DEEPSLATE);
+        Map<BlockPos, Block> bedrock = spikeClusters(helper.getLevel(), origin, Blocks.BEDROCK);
+        helper.assertTrue(!stone.isEmpty() && stone.keySet().equals(deepslate.keySet()) && stone.keySet().equals(bedrock.keySet()), "The same number of clusters at the same places");
+        stone.forEach((pos, block) -> {
+            helper.assertTrue(TGBlocks.DEEPSLATE_ORE_CLUSTERS.keySet().stream().anyMatch(c -> c.get() == block), "Stone clusters in stone, got " + block);
+            helper.assertTrue(deepslate.get(pos) == TGBlocks.deepslateOreCluster(block), "The deepslate variant of " + block + ", got " + deepslate.get(pos));
+            helper.assertTrue(bedrock.get(pos) == TGBlocks.bedrockOreCluster(block) && bedrock.get(pos) != block,
+                    "The bedrock variant of " + block + ", got " + bedrock.get(pos));
+        });
+        helper.succeed();
+    }
+
     @GameTest(template = ARENA)
     public static void alienBugNestGenerates(GameTestHelper helper) {
         for (long seed = 0; seed < 5; seed++) {
