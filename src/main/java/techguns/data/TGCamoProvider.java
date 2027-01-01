@@ -308,10 +308,10 @@ public final class TGCamoProvider {
 
         // nanosuit: undersuit, plates, lights (colors picked from its armor textures)
         for (ItemLike item : List.of(TGArmors.T4_NANO_HELMET, TGArmors.T4_NANO_CHESTPLATE, TGArmors.T4_NANO_LEGGINGS, TGArmors.T4_NANO_BOOTS)) {
-            tint(tints, item, "t4_nano_suit", 0xB0B8C8, 0x8C96AA, 0x5AD7FF);
-            tint(tints, item, "t4_nano_suit_black", 0x808084, 0x5A5A60, 0xFF2A1E);
-            tint(tints, item, "t4_nano_suit_green", 0x9AA880, 0x7E9A58, 0xA8E65C);
-            tint(tints, item, "t4_nano_suit_silver", 0xFFFFFF, 0xE2E8F0, 0xFFD630);
+            tint(tints, item, "t4_nano_suit", 0x8C98B4, 0x8C96AA, 0x5AD7FF);
+            tint(tints, item, "t4_nano_suit_black", 0x6E6E74, 0x5A5A60, 0xFF2A1E);
+            tint(tints, item, "t4_nano_suit_green", 0x94825A, 0x7E9A58, 0xA8E65C);
+            tint(tints, item, "t4_nano_suit_silver", 0x8A90A0, 0xE2E8F0, 0xFFD630);
         }
 
         tint(tints, TGArmors.T3_MINER_HELMET, "hevsuit", 0xFFAE00, -1, 0x8BC2FF);
